@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
   <div class="app-shell">
@@ -199,9 +199,9 @@
             </div>
 
             <div class="view-toggles">
-              <label class="switch-chip" title="Show question/inversion form for jij (drops -t)">
+              <label class="switch-chip" title="Show swapped word order for questions & time-first sentences, where jij drops -t (e.g. jij werkt → werk jij?)">
                 <input type="checkbox" id="toggleInversion" checked />
-                <span>jij-inversion</span>
+                <span>Question form (werk jij?)</span>
               </label>
               <label class="switch-chip" title="Color-code stem, endings, auxiliary, and separable prefix">
                 <input type="checkbox" id="toggleHighlight" checked />
@@ -385,8 +385,8 @@
           <!-- Rule 4: jij-inversion & the -dt rule -->
           <article class="guide-card guide-card-wide">
             <span class="guide-step-pill pill-past-soft">Rule 4 · Present Tense Traps</span>
-            <h3 class="guide-card-title">The <em>jij</em>-Inversion &amp; <code>-dt</code> Spelling Rule</h3>
-            <p class="guide-card-desc">Two tiny spelling habits that instantly make your Dutch look native:</p>
+            <h3 class="guide-card-title">Why <em>jij</em> Drops the <code>-t</code> (Inversion) &amp; the <code>-dt</code> Rule</h3>
+            <p class="guide-card-desc"><strong>What is inversion?</strong> Normally Dutch puts the person first (<code>jij werkt</code>), but in questions (<code>werk jij?</code>) or after a time/place word (<code>morgen werk jij</code>), the verb and subject <strong>swap places</strong>. Whenever <code>jij / je</code> lands right <em>after</em> the verb, the <code>-t</code> disappears!</p>
 
             <div class="inversion-grid">
               <div class="inv-box">
@@ -543,9 +543,9 @@
   </div>
 
   <!-- Classic script loading ensures seamless support over both file:// and http:// -->
-  <script src="verbs-data.js"></script>
-  <script src="conjugator.js"></script>
-  <script src="learner-extras.js"></script>
-  <script src="app.js"></script>
+  <script src="verbs-data.js?v=2"></script>
+  <script src="conjugator.js?v=2"></script>
+  <script src="learner-extras.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
