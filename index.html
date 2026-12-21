@@ -35,6 +35,9 @@
           <button type="button" class="nav-tab is-active" data-view="conjugator">
             Conjugator
           </button>
+          <button type="button" class="nav-tab" data-view="guide">
+            Grammar Guide
+          </button>
           <button type="button" class="nav-tab" data-view="library">
             Saved &amp; Browse
             <span class="nav-badge" id="savedCountBadge">0</span>
@@ -169,6 +172,12 @@
             <div class="grammar-notes" id="grammarNotes" hidden></div>
           </article>
 
+          <!-- Fixed Prepositions & Often Confused With Strip -->
+          <div class="learner-meta-grid" id="learnerMetaGrid" hidden>
+            <article class="learner-meta-card" id="prepositionsCard" hidden></article>
+            <article class="learner-meta-card" id="confusablesCard" hidden></article>
+          </div>
+
           <!-- Timeline Filter Bar & Learner Controls -->
           <div class="controls-bar">
             <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
@@ -219,6 +228,16 @@
           <!-- Tenses Grid / Matrix Container -->
           <div id="tensesContainer" class="tenses-container"></div>
 
+          <!-- Real-Life Sentence Patterns (Word Order Helper) -->
+          <section class="word-order-section" id="wordOrderSection">
+            <div class="phase-header">
+              <span class="phase-marker phase-marker-accent"></span>
+              <h2 class="phase-title">In a Real Sentence · Dutch Word Order</h2>
+              <span class="phase-line"></span>
+            </div>
+            <div class="word-order-grid" id="wordOrderGrid"></div>
+          </section>
+
           <!-- Imperative, Participles & Context Examples -->
           <div class="extras-grid" id="extrasGrid">
             <article class="extra-card" id="extraFormsCard"></article>
@@ -228,7 +247,196 @@
       </section>
 
       <!-- ================================================================
-           VIEW 2: SAVED & BROWSE LIBRARY
+           VIEW 2: INTERACTIVE VISUAL GRAMMAR GUIDE
+      ================================================================= -->
+      <section id="view-guide" class="view-section" hidden>
+        <div class="guide-header">
+          <div>
+            <h2 class="section-title">Friendly Dutch Verb Grammar Guide</h2>
+            <p class="section-subtitle">The 4 core rules that unlock almost every Dutch verb — interactive and visual.</p>
+          </div>
+        </div>
+
+        <!-- 1. Interactive 't Ex-Fokschaap Checker -->
+        <article class="guide-card guide-card-hero">
+          <div class="guide-card-head">
+            <div>
+              <span class="guide-step-pill">Rule 1 · Regular Past Tense</span>
+              <h3 class="guide-card-title">Live <em>'t ex-fokschaap</em> Checker</h3>
+              <p class="guide-card-desc">To know whether a regular verb takes <strong>-te / -t</strong> or <strong>-de / -d</strong>, drop <strong>-en</strong> from the infinitive and check the <em>very last sound</em> — before any spelling changes like <code>v → f</code> or <code>z → s</code>!</p>
+            </div>
+          </div>
+
+          <div class="kof-controls">
+            <div class="kof-input-wrap">
+              <input type="text" id="kofInput" class="kof-input" placeholder="Test any Dutch verb (e.g. werken, leven, reizen, praten)..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="action-btn" id="kofUseCurrentBtn">Use current verb</button>
+            </div>
+            <div class="kof-samples" id="kofSamples">
+              <span class="quick-chips-label">Try tricky ones:</span>
+              <button type="button" class="quick-chip" data-kof-sample="werken">werken</button>
+              <button type="button" class="quick-chip" data-kof-sample="leven">leven (v→f!)</button>
+              <button type="button" class="quick-chip" data-kof-sample="reizen">reizen (z→s!)</button>
+              <button type="button" class="quick-chip" data-kof-sample="praten">praten</button>
+              <button type="button" class="quick-chip" data-kof-sample="douchen">douchen (ch!)</button>
+              <button type="button" class="quick-chip" data-kof-sample="wandelen">wandelen</button>
+              <button type="button" class="quick-chip" data-kof-sample="spreken">spreken (strong)</button>
+            </div>
+          </div>
+
+          <div class="kof-result" id="kofResult"></div>
+        </article>
+
+        <!-- 2–4: Grid of Visual Rules -->
+        <div class="guide-grid">
+          <!-- Rule 2: hebben vs zijn -->
+          <article class="guide-card">
+            <span class="guide-step-pill pill-present-soft">Rule 2 · Perfect Tenses</span>
+            <h3 class="guide-card-title">When to use <em>hebben</em> vs <em>zijn</em></h3>
+            <p class="guide-card-desc">About 90% of Dutch verbs take <strong>hebben</strong>. Switch to <strong>zijn</strong> in two clear situations:</p>
+
+            <div class="rule-blocks">
+              <div class="rule-block">
+                <div class="rule-block-title">1. Change of state or position</div>
+                <p>Something transforms, starts, stops, or moves into a new state:</p>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="worden">worden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="beginnen">beginnen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="vallen">vallen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="opstaan">opstaan</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="groeien">groeien</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="verhuizen">verhuizen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="slagen">slagen</button>
+                </div>
+              </div>
+
+              <div class="rule-block">
+                <div class="rule-block-title">2. Movement with a destination</div>
+                <p>Compare <strong>activity</strong> (<code>hebben</code>) vs <strong>going from A → B</strong> (<code>zijn</code>):</p>
+                <div class="compare-mini">
+                  <div class="compare-row" data-guide-speak="Ik heb een uur gelopen.">
+                    <span class="pill pill-level">hebben</span>
+                    <span>Ik <strong>heb</strong> een uur gelopen. <em>(activity)</em></span>
+                  </div>
+                  <div class="compare-row" data-guide-speak="Ik ben naar huis gelopen.">
+                    <span class="pill pill-zijn">zijn</span>
+                    <span>Ik <strong>ben</strong> naar huis gelopen. <em>(destination!)</em></span>
+                  </div>
+                </div>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="lopen">lopen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="fietsen">fietsen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="rijden">rijden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="vliegen">vliegen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="reizen">reizen</button>
+                </div>
+              </div>
+
+              <div class="rule-block">
+                <div class="rule-block-title">3. Always <em>zijn</em> (memorize these 4!)</div>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="zijn">zijn</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gaan">gaan</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="komen">komen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="blijven">blijven</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gebeuren">gebeuren</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Rule 3: Separable vs Inseparable Verbs -->
+          <article class="guide-card">
+            <span class="guide-step-pill pill-sep-soft">Rule 3 · Prefix Verbs</span>
+            <h3 class="guide-card-title">Separable vs Inseparable Verbs</h3>
+            <p class="guide-card-desc">Listen to where the word stress falls: <strong>stressed</strong> prefixes split off (<code>ÓP·bellen</code>); <strong>unstressed</strong> prefixes never split and take <strong>no <code>ge-</code></strong> (<code>be·TÁ·len</code>).</p>
+
+            <div class="sep-compare-table">
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="opbellen">op·bellen</button>
+                  <span class="pill pill-sep">Separable</span>
+                </div>
+                <div class="sep-row"><span>Present</span><strong>Ik bel je <span class="hl-tag-sep">op</span>.</strong></div>
+                <div class="sep-row"><span>Past (O.V.T.)</span><strong>Ik belde je <span class="hl-tag-sep">op</span>.</strong></div>
+                <div class="sep-row"><span>Participle</span><strong><span class="hl-tag-sep">op</span><span class="hl-tag-pp">ge</span>beld</strong></div>
+                <div class="sep-row"><span>te + inf</span><strong><span class="hl-tag-sep">op</span> te bellen</strong></div>
+                <div class="sep-row"><span>omdat...</span><strong>… omdat ik je <span class="hl-tag-sep">op</span>bel.</strong></div>
+              </div>
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="betalen">be·talen</button>
+                  <span class="pill pill-level">Inseparable</span>
+                </div>
+                <div class="sep-row"><span>Present</span><strong>Ik betaal nu.</strong></div>
+                <div class="sep-row"><span>Past (O.V.T.)</span><strong>Ik betaalde nu.</strong></div>
+                <div class="sep-row"><span>Participle</span><strong>betaald <em>(no ge-!)</em></strong></div>
+                <div class="sep-row"><span>te + inf</span><strong>te betalen</strong></div>
+                <div class="sep-row"><span>omdat...</span><strong>… omdat ik betaal.</strong></div>
+              </div>
+            </div>
+
+            <div class="prefix-cheat-row">
+              <div><strong>Never split (no <code>ge-</code>):</strong> <code>be-</code>, <code>er-</code>, <code>ge-</code>, <code>her-</code>, <code>ont-</code>, <code>ver-</code></div>
+              <div><strong>Usually split:</strong> <code>aan-</code>, <code>af-</code>, <code>in-</code>, <code>mee-</code>, <code>op-</code>, <code>uit-</code>, <code>terug-</code>, <code>weg-</code></div>
+            </div>
+          </article>
+
+          <!-- Rule 4: jij-inversion & the -dt rule -->
+          <article class="guide-card guide-card-wide">
+            <span class="guide-step-pill pill-past-soft">Rule 4 · Present Tense Traps</span>
+            <h3 class="guide-card-title">The <em>jij</em>-Inversion &amp; <code>-dt</code> Spelling Rule</h3>
+            <p class="guide-card-desc">Two tiny spelling habits that instantly make your Dutch look native:</p>
+
+            <div class="inversion-grid">
+              <div class="inv-box">
+                <div class="inv-box-title">Drop the <code>-t</code> ONLY when <code>jij / je</code> comes right after the verb</div>
+                <div class="inv-examples">
+                  <div class="inv-pair" data-guide-speak="Jij werkt. Werk jij?">
+                    <span>jij werk<strong>t</strong></span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>werk</strong> jij?</span>
+                  </div>
+                  <div class="inv-pair" data-guide-speak="Jij wordt. Word jij?">
+                    <span>jij word<strong>t</strong></span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>word</strong> jij?</span>
+                  </div>
+                  <div class="inv-pair" data-guide-speak="Jij belt op. Bel jij op?">
+                    <span>jij bel<strong>t</strong> op</span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>bel</strong> jij op?</span>
+                  </div>
+                  <div class="inv-pair is-exception" data-guide-speak="U werkt. Werkt u?">
+                    <span>u werk<strong>t</strong></span>
+                    <span class="inv-arrow">→</span>
+                    <span>werk<strong>t</strong> u? <em>(u keeps -t!)</em></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="inv-box">
+                <div class="inv-box-title">Why Dutch writes <code>-dt</code> (sounds just like <code>-t</code>!)</div>
+                <p class="inv-note">Think of <strong>werken</strong> as a template — even when a verb stem already ends in <strong>-d</strong> (like <code>word-</code>, <code>vind-</code>, <code>antwoord-</code>), Dutch still adds the regular <strong>+t</strong> ending for <code>jij</code>, <code>u</code>, and <code>hij/zij/het</code>:</p>
+                <div class="dt-demo">
+                  <div><code>ik</code> + stam → ik <strong>word</strong> <em>(like ik werk)</em></div>
+                  <div><code>hij</code> + stam + <code>t</code> → hij <strong>word<span class="hl-tag-ending">t</span></strong> <em>(like hij werk<span class="hl-tag-ending">t</span>)</em></div>
+                  <div><code>wij</code> + inf → wij <strong>worden</strong> <em>(like wij werken)</em></div>
+                </div>
+                <div class="guide-verb-pills" style="margin-top: 10px;">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="worden">worden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="vinden">vinden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="antwoorden">antwoorden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="houden">houden</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: SAVED & BROWSE LIBRARY
       ================================================================= -->
       <section id="view-library" class="view-section" hidden>
         <div class="library-header">
@@ -337,6 +545,7 @@
   <!-- Classic script loading ensures seamless support over both file:// and http:// -->
   <script src="verbs-data.js"></script>
   <script src="conjugator.js"></script>
+  <script src="learner-extras.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

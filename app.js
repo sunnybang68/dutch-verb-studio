@@ -9,6 +9,7 @@
 
   const VERBS = window.DUTCH_VERBS || [];
   const C = window.DutchConjugator;
+  const EXTRAS = window.DutchLearnerExtras;
   const SEARCH_INDEX = C.buildSearchIndex(VERBS);
   const VERB_BY_INF = new Map(VERBS.map((v) => [v.inf.toLowerCase(), v]));
 
@@ -76,6 +77,7 @@
 
     views: {
       conjugator: document.getElementById("view-conjugator"),
+      guide: document.getElementById("view-guide"),
       library: document.getElementById("view-library"),
       drill: document.getElementById("view-drill")
     },
@@ -102,6 +104,9 @@
     copyPartsText: document.getElementById("copyPartsText"),
     stamtijdenStrip: document.getElementById("stamtijdenStrip"),
     grammarNotes: document.getElementById("grammarNotes"),
+    learnerMetaGrid: document.getElementById("learnerMetaGrid"),
+    prepositionsCard: document.getElementById("prepositionsCard"),
+    confusablesCard: document.getElementById("confusablesCard"),
 
     tlPills: document.querySelectorAll(".tl-pill"),
     toggleInversion: document.getElementById("toggleInversion"),
@@ -109,8 +114,14 @@
     layoutBtns: document.querySelectorAll("[data-layout]"),
     highlightLegend: document.getElementById("highlightLegend"),
     tensesContainer: document.getElementById("tensesContainer"),
+    wordOrderGrid: document.getElementById("wordOrderGrid"),
     extraFormsCard: document.getElementById("extraFormsCard"),
     extraExamplesCard: document.getElementById("extraExamplesCard"),
+
+    kofInput: document.getElementById("kofInput"),
+    kofUseCurrentBtn: document.getElementById("kofUseCurrentBtn"),
+    kofSamples: document.getElementById("kofSamples"),
+    kofResult: document.getElementById("kofResult"),
 
     librarySubtitle: document.getElementById("librarySubtitle"),
     libraryFilterInput: document.getElementById("libraryFilterInput"),
@@ -265,6 +276,11 @@
     });
     if (viewName === "library") {
       renderLibrary();
+    } else if (viewName === "guide") {
+      if (!els.kofInput.value.trim() && state.currentVerb) {
+        els.kofInput.value = state.currentVerb.inf;
+      }
+      renderKofschipAnalyzer(els.kofInput.value || (state.currentVerb ? state.currentVerb.inf : "werken"));
     } else if (viewName === "drill" && !state.drill.current) {
       nextDrillQuestion();
     }
@@ -591,17 +607,22 @@
     // 3. Grammar Notes
     if (data.notes.length > 0) {
       els.grammarNotes.hidden = false;
-      els.grammarNotes.innerHTML = data.notes
-        .map(
-          (note) =>
-            '<div class="grammar-note-row"><span class="grammar-note-icon" aria-hidden="true">✦</span><span>' +
-            escapeHtml(note) +
-            "</span></div>"
-        )
-        .join("");
+      els.grammarNotes.innerHTML =
+        data.notes
+          .map(
+            (note) =>
+              '<div class="grammar-note-row"><span class="grammar-note-icon" aria-hidden="true">✦</span><span>' +
+              escapeHtml(note) +
+              "</span></div>"
+          )
+          .join("") +
+        '<button type="button" class="grammar-guide-link" id="openGuideForVerbBtn">Explore this rule in the Visual Grammar Guide →</button>';
     } else {
       els.grammarNotes.hidden = true;
     }
+
+    // 3b. Fixed Prepositions & Often Confused With Strip (#3)
+    renderLearnerMeta(verb, data);
 
     // 4. Highlight legend visibility
     els.highlightLegend.hidden = !state.highlightParts;
@@ -619,6 +640,9 @@
     } else {
       renderCardsView(filteredTenses);
     }
+
+    // 5b. Real-Life Word Order Patterns (#2)
+    renderWordOrderPatterns(verb, data);
 
     // 6. Extra Forms & Context Examples
     renderExtras(data);
@@ -757,6 +781,252 @@
 
     html += "</tbody></table></div>";
     els.tensesContainer.innerHTML = html;
+  }
+
+  function renderLearnerMeta(verb, data) {
+    if (!EXTRAS) return;
+    const preps = EXTRAS.getPrepositions(verb);
+    const confusables = EXTRAS.getConfusables(verb);
+
+    if (preps.length === 0 && confusables.length === 0) {
+      els.learnerMetaGrid.hidden = true;
+      return;
+    }
+
+    els.learnerMetaGrid.hidden = false;
+    els.learnerMetaGrid.classList.toggle("is-single", preps.length === 0 || confusables.length === 0);
+
+    if (preps.length > 0) {
+      els.prepositionsCard.hidden = false;
+      els.prepositionsCard.innerHTML =
+        '<div class="meta-card-head"><h3 class="meta-card-title">Common Prepositions</h3><span class="extra-card-sub">Click to listen</span></div>' +
+        '<div class="prep-list">' +
+        preps
+          .map(
+            (p) =>
+              '<div class="prep-row" data-speak="' +
+              escapeHtml(p.ex) +
+              '" title="Click to hear Dutch example">' +
+              '<div class="prep-top">' +
+              '<span class="prep-combo">' +
+              escapeHtml(data.principalParts.infinitief) +
+              ' <span class="prep-badge">' +
+              escapeHtml(p.prep) +
+              "</span></span>" +
+              '<span class="prep-en">— ' +
+              escapeHtml(p.en) +
+              "</span>" +
+              "</div>" +
+              '<span class="prep-ex">“' +
+              escapeHtml(p.ex) +
+              "”</span>" +
+              "</div>"
+          )
+          .join("") +
+        "</div>";
+    } else {
+      els.prepositionsCard.hidden = true;
+    }
+
+    if (confusables.length > 0) {
+      els.confusablesCard.hidden = false;
+      els.confusablesCard.innerHTML =
+        '<div class="meta-card-head"><h3 class="meta-card-title">Don’t Mix Up With</h3><span class="extra-card-sub">Click a verb to compare</span></div>' +
+        '<div class="confuse-list">' +
+        confusables
+          .map(
+            (c) =>
+              '<div class="confuse-item">' +
+              '<div class="confuse-links">' +
+              '<span class="confuse-label">Often confused with:</span>' +
+              c.others
+                .map(
+                  (otherInf) =>
+                    '<button type="button" class="confuse-jump-btn" data-jump-verb="' +
+                    escapeHtml(otherInf) +
+                    '">' +
+                    escapeHtml(otherInf) +
+                    " →</button>"
+                )
+                .join("") +
+              "</div>" +
+              '<p class="confuse-tip">' +
+              escapeHtml(c.tip) +
+              "</p>" +
+              "</div>"
+          )
+          .join("") +
+        "</div>";
+    } else {
+      els.confusablesCard.hidden = true;
+    }
+  }
+
+  function renderWordOrderPatterns(verb, data) {
+    if (!EXTRAS || !els.wordOrderGrid) return;
+    const patterns = EXTRAS.buildWordOrderPatterns(verb, data);
+    const speakerSvg =
+      '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true"><path d="M3 8v4h3.5L11 16V4L6.5 8H3Z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5"/></svg>';
+
+    els.wordOrderGrid.innerHTML = patterns
+      .map((pat) => {
+        let sentenceHtml = "";
+        for (let i = 0; i < pat.parts.length; i++) {
+          const part = pat.parts[i];
+          if (i > 0 && !part.glue) sentenceHtml += " ";
+          if (part.r) {
+            sentenceHtml += '<span class="wo-part-' + part.r + '">' + escapeHtml(part.t) + "</span>";
+          } else {
+            sentenceHtml += escapeHtml(part.t);
+          }
+        }
+        return (
+          '<article class="wo-card" data-speak="' +
+          escapeHtml(pat.text.replace(/^…\s*/, "")) +
+          '" title="Click to hear in Dutch">' +
+          '<div class="wo-top">' +
+          '<span class="wo-kind">' +
+          escapeHtml(pat.kind) +
+          "</span>" +
+          '<span class="row-speak-hint" style="opacity:0.65">' +
+          speakerSvg +
+          "</span>" +
+          "</div>" +
+          '<div class="wo-sentence">' +
+          sentenceHtml +
+          "</div>" +
+          '<div class="wo-rule">' +
+          escapeHtml(pat.rule) +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+  }
+
+  function renderKofschipAnalyzer(rawInput) {
+    if (!EXTRAS || !els.kofResult) return;
+    const res = EXTRAS.analyzeKofschip(rawInput, VERB_BY_INF);
+    if (!res) {
+      els.kofResult.innerHTML = '<div class="kof-verdict">Type any Dutch infinitive above (e.g. <strong>werken</strong>, <strong>leven</strong>, <strong>reizen</strong>) to see the rule step by step.</div>';
+      return;
+    }
+    if (res.error) {
+      els.kofResult.innerHTML = '<div class="kof-verdict">' + escapeHtml(res.error) + "</div>";
+      return;
+    }
+
+    const tiles = [
+      { ch: "t", c: true },
+      { ch: "e", c: false },
+      { ch: "x", c: true },
+      { ch: "f", c: true },
+      { ch: "o", c: false },
+      { ch: "k", c: true },
+      { ch: "s", c: true },
+      { ch: "ch", c: true },
+      { ch: "a", c: false },
+      { ch: "a", c: false },
+      { ch: "p", c: true }
+    ];
+
+    const stemPrefix = res.rawStem.slice(0, res.rawStem.length - res.lastSound.length);
+    const tileHtml = tiles
+      .map((tile) => {
+        const isHit = tile.c && tile.ch === res.lastSound;
+        return (
+          '<span class="kof-tile ' +
+          (tile.c ? "is-consonant" : "is-vowel") +
+          (isHit ? " is-hit" : "") +
+          '">' +
+          tile.ch +
+          "</span>"
+        );
+      })
+      .join("");
+
+    let verdictClass = "kof-verdict";
+    let verdictHtml = "";
+
+    if (!res.isWeak && !res.isMixed) {
+      verdictClass += " is-strong";
+      verdictHtml =
+        "<strong>Heads up — '" +
+        escapeHtml(res.verb.inf) +
+        "' is a " +
+        escapeHtml(res.verb.type) +
+        " verb!</strong> The <em>'t ex-fokschaap</em> rule only applies to regular (weak) verbs. Strong/irregular verbs change their vowel instead: <strong>" +
+        escapeHtml(res.ovtSg + " / " + res.ovtPl) +
+        "</strong> → <strong>" +
+        escapeHtml(res.pp) +
+        '</strong>. <button type="button" class="grammar-guide-link" data-jump-verb="' +
+        escapeHtml(res.verb.inf) +
+        '" style="margin-left:6px">Open full table →</button>';
+    } else {
+      if (res.inKofschip) verdictClass += " is-hit";
+      const suffixText = res.inKofschip ? "-te / -ten / -t" : "-de / -den / -d";
+      const devoiceTip = res.devoiced
+        ? " <strong>Watch out!</strong> Even though the present ik-form changes to <code>" +
+          escapeHtml(res.conj.stem) +
+          "</code>, you ALWAYS test the raw infinitive letter <code>" +
+          escapeHtml(res.lastSound) +
+          "</code> — that's why it stays <strong>" +
+          escapeHtml(res.ovtSg) +
+          "</strong> and <strong>" +
+          escapeHtml(res.pp) +
+          "</strong>!"
+        : "";
+      const mixedTip = res.isMixed
+        ? " (Note: '" +
+          escapeHtml(res.verb.inf) +
+          "' is a mixed verb — its past tense follows this rule, while its participle is strong: <strong>" +
+          escapeHtml(res.pp) +
+          "</strong>.)"
+        : "";
+
+      verdictHtml =
+        "<strong>" +
+        (res.inKofschip ? "✓ Match!" : "✗ Not in 't ex-fokschaap") +
+        "</strong> The raw stem ends in <strong>'" +
+        escapeHtml(res.lastSound) +
+        "'</strong> → use <strong>" +
+        suffixText +
+        "</strong>: <strong>" +
+        escapeHtml(res.ovtSg + " / " + res.ovtPl) +
+        "</strong> and <strong>" +
+        escapeHtml(res.pp) +
+        "</strong>." +
+        devoiceTip +
+        mixedTip;
+    }
+
+    els.kofResult.innerHTML =
+      '<div class="kof-steps-row">' +
+      '<div class="kof-step-box"><span class="kof-step-label">1. Infinitive (base)</span><span class="kof-step-val">' +
+      escapeHtml(res.baseInf) +
+      "</span></div>" +
+      '<div class="kof-step-box"><span class="kof-step-label">2. Drop -en → Check last letter</span><span class="kof-step-val">' +
+      escapeHtml(stemPrefix) +
+      '<span class="kof-letter-box' +
+      (res.inKofschip ? "" : " is-miss") +
+      '">' +
+      escapeHtml(res.lastSound) +
+      "</span></span></div>" +
+      '<div class="kof-step-box"><span class="kof-step-label">3. Past &amp; Participle</span><span class="kof-step-val">' +
+      escapeHtml(res.ovtSg) +
+      " · " +
+      escapeHtml(res.pp) +
+      "</span></div>" +
+      "</div>" +
+      '<div class="kof-strip-label">Check the consonants in <strong>\'t ex-fokschaap</strong> (ignore the faded vowels):</div>' +
+      '<div class="kof-tiles">' +
+      tileHtml +
+      "</div>" +
+      '<div class="' +
+      verdictClass +
+      '">' +
+      verdictHtml +
+      "</div>";
   }
 
   function renderExtras(data) {
@@ -1207,11 +1477,50 @@
       });
     });
 
-    // Click-to-pronounce delegated on tenses & extras
+    // Click-to-pronounce & jump links delegated on verbStage
     document.getElementById("verbStage").addEventListener("click", (e) => {
+      if (e.target.closest("#openGuideForVerbBtn")) {
+        els.kofInput.value = state.currentVerb ? state.currentVerb.inf : "werken";
+        switchView("guide");
+        return;
+      }
+      const jumpBtn = e.target.closest("[data-jump-verb]");
+      if (jumpBtn) {
+        const target = VERB_BY_INF.get(jumpBtn.dataset.jumpVerb.toLowerCase());
+        if (target) selectVerb(target, { updateInput: true });
+        return;
+      }
       const speakTarget = e.target.closest("[data-speak]");
       if (!speakTarget) return;
       speakDutch(speakTarget.dataset.speak, speakTarget);
+    });
+
+    // Grammar Guide interactions (#4)
+    els.kofInput.addEventListener("input", () => {
+      renderKofschipAnalyzer(els.kofInput.value);
+    });
+    els.kofUseCurrentBtn.addEventListener("click", () => {
+      const inf = state.currentVerb ? state.currentVerb.inf : "werken";
+      els.kofInput.value = inf;
+      renderKofschipAnalyzer(inf);
+    });
+    els.kofSamples.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-kof-sample]");
+      if (!btn) return;
+      els.kofInput.value = btn.dataset.kofSample;
+      renderKofschipAnalyzer(btn.dataset.kofSample);
+    });
+    els.views.guide.addEventListener("click", (e) => {
+      const jumpBtn = e.target.closest("[data-jump-verb]");
+      if (jumpBtn) {
+        const target = VERB_BY_INF.get(jumpBtn.dataset.jumpVerb.toLowerCase());
+        if (target) selectVerb(target, { updateInput: true });
+        return;
+      }
+      const speakEl = e.target.closest("[data-guide-speak]");
+      if (speakEl) {
+        speakDutch(speakEl.dataset.guideSpeak, speakEl);
+      }
     });
 
     // Library controls

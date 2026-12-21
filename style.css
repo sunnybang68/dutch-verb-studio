@@ -946,6 +946,750 @@ button {
   margin-top: 1px;
 }
 
+.grammar-guide-link {
+  align-self: flex-start;
+  margin-top: 4px;
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.grammar-guide-link:hover {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Prepositions & Often Confused With Strip (#3)
+   ========================================================================== */
+.learner-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.learner-meta-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.learner-meta-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.meta-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.meta-card-title {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+
+.prep-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prep-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+
+.prep-row:hover {
+  background: var(--primary-soft);
+}
+
+.prep-top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prep-combo {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.prep-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 0.82rem;
+}
+
+.prep-en {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.prep-ex {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.confuse-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.confuse-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--past-bg);
+  border: 1px solid var(--past-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.confuse-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.confuse-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--past-color);
+}
+
+.confuse-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--past-border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 700;
+  transition: all 0.14s ease;
+}
+
+.confuse-jump-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.confuse-tip {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   Real-Life Word Order Patterns (#2)
+   ========================================================================== */
+.word-order-section {
+  margin: 4px 0 24px;
+}
+
+.phase-marker-accent {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.word-order-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.wo-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.14s ease;
+}
+
+.wo-card:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary-soft) 35%, var(--surface));
+  transform: translateY(-1px);
+}
+
+.wo-card.is-speaking {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.wo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wo-kind {
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.wo-sentence {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.wo-part-verb {
+  background: var(--present-bg);
+  color: var(--present-color);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.wo-part-aux {
+  background: var(--hl-aux-bg);
+  color: var(--hl-aux-fg);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.wo-part-inf {
+  background: var(--hl-pp-bg);
+  color: var(--hl-pp-fg);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.wo-part-sep {
+  background: var(--hl-sep-bg);
+  color: var(--hl-sep-fg);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.wo-part-refl {
+  background: var(--hl-refl-bg);
+  color: var(--hl-refl-fg);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 800;
+}
+
+.wo-part-subj {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+
+.wo-rule {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   VIEW 2: INTERACTIVE VISUAL GRAMMAR GUIDE (#4)
+   ========================================================================== */
+.guide-header {
+  margin-bottom: 18px;
+}
+
+.guide-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.guide-card-hero {
+  margin-bottom: 18px;
+  border-color: var(--border-strong);
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.guide-card-wide {
+  grid-column: 1 / -1;
+}
+
+.guide-step-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--future-bg);
+  color: var(--future-color);
+  border: 1px solid var(--future-border);
+  margin-bottom: 8px;
+}
+
+.pill-present-soft {
+  background: var(--present-bg);
+  color: var(--present-color);
+  border-color: var(--present-border);
+}
+
+.pill-sep-soft {
+  background: var(--hl-sep-bg);
+  color: var(--hl-sep-fg);
+  border-color: transparent;
+}
+
+.pill-past-soft {
+  background: var(--past-bg);
+  color: var(--past-color);
+  border-color: var(--past-border);
+}
+
+.guide-card-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.guide-card-desc {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.guide-card code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+}
+
+/* Live 't Ex-Fokschaap Checker */
+.kof-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.kof-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kof-input {
+  flex: 1;
+  min-width: 240px;
+  padding: 11px 16px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  font-size: 1rem;
+  font-weight: 600;
+  outline: none;
+}
+
+.kof-input:focus {
+  border-color: var(--primary);
+}
+
+.kof-samples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kof-result {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+}
+
+.kof-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.kof-step-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kof-step-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.kof-step-val {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.kof-letter-box {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #FFFFFF;
+  margin-left: 2px;
+}
+
+.kof-letter-box.is-miss {
+  background: var(--primary);
+}
+
+.kof-strip-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.kof-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.kof-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  transition: all 0.16s ease;
+}
+
+.kof-tile.is-consonant {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.kof-tile.is-vowel {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.kof-tile.is-hit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+  transform: scale(1.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.kof-verdict {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  background: var(--surface);
+  border-left: 4px solid var(--primary);
+}
+
+.kof-verdict.is-hit {
+  border-left-color: var(--accent);
+}
+
+.kof-verdict.is-strong {
+  border-left-color: var(--past-color);
+  background: var(--past-bg);
+}
+
+/* Rule 2: hebben vs zijn */
+.rule-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rule-block {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.rule-block-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.rule-block p {
+  margin: 0 0 8px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.compare-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.compare-row:hover {
+  background: var(--primary-soft);
+}
+
+.guide-verb-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.guide-verb-pill {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: all 0.14s ease;
+}
+
+.guide-verb-pill:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+/* Rule 3: Separable vs Inseparable */
+.sep-compare-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.sep-col {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sep-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sep-row {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.84rem;
+}
+
+.sep-row > span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.hl-tag-sep {
+  background: var(--hl-sep-bg);
+  color: var(--hl-sep-fg);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.hl-tag-pp {
+  background: var(--hl-pp-bg);
+  color: var(--hl-pp-fg);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.hl-tag-ending {
+  background: var(--hl-ending-bg);
+  color: var(--hl-ending-fg);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.prefix-cheat-row {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Rule 4: Inversion & -dt */
+.inversion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.inv-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+
+.inv-box-title {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.inv-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.inv-pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1.3fr;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.inv-pair:hover {
+  background: var(--primary-soft);
+}
+
+.inv-pair.is-exception {
+  border: 1px dashed var(--past-border);
+  background: var(--past-bg);
+}
+
+.inv-arrow {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.inv-note {
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.dt-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 0.88rem;
+}
+
 /* ==========================================================================
    Controls & Timeline Bar
    ========================================================================== */
@@ -1885,7 +2629,12 @@ button {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tense-grid,
-  .extras-grid {
+  .extras-grid,
+  .learner-meta-grid,
+  .word-order-grid,
+  .guide-grid,
+  .inversion-grid,
+  .kof-steps-row {
     grid-template-columns: 1fr;
   }
   .library-grid {
@@ -1923,7 +2672,8 @@ button {
     grid-template-columns: 1fr;
   }
   .library-grid,
-  .drill-controls {
+  .drill-controls,
+  .sep-compare-table {
     grid-template-columns: 1fr;
   }
   .drill-input-row {
