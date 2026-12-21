@@ -19,7 +19,7 @@ A personal, zero-dependency Dutch verb conjugation app with instant top-down sea
   - **Real-Life Word Order Patterns**: Statement (V2), Question (inversion), Casual Future (`gaan`), and Subordinate Clause (`omdat` — verb-to-end & prefix rejoining) for every verb
   - **Common Prepositions & "Don't Mix Up With" Pairs**: Fixed verb+preposition collocations (e.g. `houden van`, `wachten op`, `denken aan`) and clickable links between classic confusable Dutch verbs (`weten`/`kennen`, `liggen`/`leggen`, `verstaan`/`begrijpen`, `lijden`/`leiden`)
   - **Interactive Visual Grammar Guide**: Live `'t ex-fokschaap` letter checker, `hebben` vs `zijn` flowchart, separable vs inseparable prefix breakdown, and `jij`-inversion / `-dt` rules
-  - **CEFR & Theme Vocabulary Dictionary**: 940+ Dutch words (nouns with `de`/`het` + plurals, adjectives with `-e`/comparative/superlative forms, and adverbs/connectors) grouped across all CEFR levels (`A1`–`C2`) and 15 themes, with Dutch audio and a *"Hide de/het (quiz me)"* practice toggle
+  - **CEFR & Theme Vocabulary Dictionary**: 1,300+ Dutch words (nouns with `de`/`het` + plurals, adjectives with `-e`/comparative/superlative forms, and adverbs/question words/prepositions) grouped across all CEFR levels (`A1`–`C2`) and 19 themes, with Dutch audio and a *"Hide de/het (quiz me)"* practice toggle
   - `jij`-inversion hints (`werk jij?`, `bel jij op?`, `kleed jij je aan?`)
   - Color-coded stem, ending, auxiliary, separable prefix, and reflexive pronoun highlighting
   - Interactive `hebben` / `zijn` switcher for dual-auxiliary verbs (`lopen`, `rijden`, `reizen`, `vergeten`, etc.)
