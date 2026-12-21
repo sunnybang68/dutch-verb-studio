@@ -1,0 +1,16 @@
+{
+  "name": "Coniugā — Latin Verb Studio",
+  "short_name": "Coniugā",
+  "description": "Personal Classical Latin verb conjugation studio with all 10 tenses & moods, Active/Passive voice toggle, macrons, 6-case & 5-declension guide, and core Latin vocabulary.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF9F6",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

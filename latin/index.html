@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coniugā — Latin Verb Studio</title>
+  <meta name="description" content="Personal Classical Latin verb conjugator with all 10 tenses & moods across Active and Passive voices, toggleable macrons, deponents, 6-case declension guide, and core Latin vocabulary." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/style.css?v=8" />
+  <link rel="stylesheet" href="theme.css?v=1" />
+  <script src="../shared/theme.js?v=1"></script>
+  <script src="../shared/lang-switcher.js?v=3" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn" aria-label="Coniugā Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg" />
+              <path d="M11 9H14.6V19.9H21.8V23H11V9Z" fill="#FBF9F6" />
+              <circle cx="24" cy="9" r="2.6" fill="#F59E0B" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Coniugā</span>
+            <span class="brand-sub">Latin Verb Studio</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="App Views">
+          <button type="button" class="nav-tab is-active" data-view="conjugator">Conjugator</button>
+          <button type="button" class="nav-tab" data-view="guide">Grammar Guide</button>
+          <button type="button" class="nav-tab" data-view="vocab">Vocabulary</button>
+          <button type="button" class="nav-tab" data-view="library">
+            Saved &amp; Browse
+            <span class="nav-badge" id="savedCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="drill">Quick Drill</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="lang-switcher" data-lang-switcher data-current-lang="latin" data-root=".."></div>
+          <button type="button" class="icon-pill-btn" id="randomVerbBtn" title="Pick a random Latin verb">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h2v2M4 17l5-5M18 3l-6 6M16 17h2v-2M4 3l14 14" />
+            </svg>
+            <span class="btn-label">Random</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2v2M10 16v2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M2 10h2M16 10h2M4.34 15.66l1.42-1.42M14.24 5.76l1.42-1.42" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- VIEW 1: CONJUGATOR -->
+      <section id="view-conjugator" class="view-section is-active">
+        <div class="search-stage">
+          <div class="search-box-wrap" id="searchBoxWrap">
+            <div class="search-field" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestionsMenu">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="6" />
+                  <path d="M13.5 13.5L17.5 17.5" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="verbSearchInput"
+                class="search-input"
+                placeholder="Type a Latin verb, principal part, or meaning (e.g. amo, amare, dixi, tuli, fui, love)..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-autocomplete="list"
+                aria-controls="suggestionsMenu"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+              <kbd class="search-kbd" id="searchKbd" title="Press / to search">/</kbd>
+            </div>
+
+            <div class="suggestions-dropdown" id="suggestionsDropdown" hidden>
+              <div class="suggestions-header" id="suggestionsHeader"></div>
+              <ul class="suggestions-list" id="suggestionsMenu" role="listbox" aria-label="Verb suggestions"></ul>
+              <div class="suggestions-footer">
+                <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+                <span><kbd>↵</kbd> select</span>
+                <span><kbd>esc</kbd> close</span>
+                <span class="suggestions-meta" id="suggestionsMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-chips-bar" id="quickChipsBar" aria-label="Recent and popular Latin verbs"></div>
+        </div>
+
+        <div id="verbStage" class="verb-stage">
+          <article class="verb-hero-card" id="verbHeroCard">
+            <div class="verb-hero-top">
+              <div class="verb-title-block">
+                <div class="verb-headline-row">
+                  <h1 class="verb-headline" id="verbHeadline">—</h1>
+                </div>
+                <p class="verb-english" id="verbEnglish">—</p>
+                <div class="verb-badges" id="verbBadges"></div>
+              </div>
+
+              <div class="verb-hero-actions">
+                <div class="aux-switcher" id="voiceSwitcher" hidden>
+                  <span class="aux-switcher-label">Voice:</span>
+                  <div class="segmented-sm" role="group" aria-label="Choose Latin voice">
+                    <button type="button" class="seg-btn is-active" data-voice="active">Active</button>
+                    <button type="button" class="seg-btn" data-voice="passive">Passive</button>
+                  </div>
+                </div>
+                <div class="hero-btn-group">
+                  <button type="button" class="action-btn" id="saveVerbBtn" aria-pressed="false">
+                    <svg class="star-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                      <path d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.22L10 14.48 5.3 16.95l.9-5.22-3.8-3.7 5.25-.77L10 2.5Z" />
+                    </svg>
+                    <span id="saveVerbText">Save</span>
+                  </button>
+                  <button type="button" class="action-btn" id="copyPartsBtn" title="Copy 4 Principal Parts">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="7" width="9" height="10" rx="2" />
+                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                    </svg>
+                    <span id="copyPartsText">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stamtijden-strip" id="stamtijdenStrip"></div>
+            <div class="grammar-notes" id="grammarNotes" hidden></div>
+          </article>
+
+          <div class="learner-meta-grid" id="learnerMetaGrid" hidden>
+            <article class="learner-meta-card" id="idiomsCard" hidden></article>
+            <article class="learner-meta-card" id="confusablesCard" hidden></article>
+          </div>
+
+          <div class="controls-bar">
+            <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
+              <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
+                All Tenses <span class="tl-count">10</span>
+              </button>
+              <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Past
+              </button>
+              <button type="button" class="tl-pill tl-present" data-group="present" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Present
+              </button>
+              <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Future
+              </button>
+              <button type="button" class="tl-pill tl-subjunctive" data-group="subjunctive" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Subjunctive
+              </button>
+            </div>
+
+            <div class="view-toggles">
+              <label class="switch-chip" title="Toggle Classical vowel-length macrons (ā ē ī ō ū)">
+                <input type="checkbox" id="toggleMacrons" checked />
+                <span>Show macrons (ā ē ī ō ū)</span>
+              </label>
+              <label class="switch-chip" title="Color-code stem, personal endings, participle, and sum auxiliary">
+                <input type="checkbox" id="toggleHighlight" checked />
+                <span>Highlight parts</span>
+              </label>
+              <div class="segmented-sm" role="group" aria-label="Layout mode">
+                <button type="button" class="seg-btn is-active" data-layout="cards">Cards</button>
+                <button type="button" class="seg-btn" data-layout="table">Matrix</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight-legend" id="highlightLegend">
+            <span class="legend-title">Color guide:</span>
+            <span class="legend-item"><span class="seg-demo seg-stem">stem</span><span class="seg-demo seg-ending">ending</span> finite verb</span>
+            <span class="legend-item"><span class="seg-demo seg-pp">amātus</span> participle (PPP)</span>
+            <span class="legend-item"><span class="seg-demo seg-aux">sum</span> auxiliary (passive/deponent)</span>
+            <span class="legend-tip">Tip: Switch Active / Passive above or toggle macrons anytime.</span>
+          </div>
+
+          <div id="tensesContainer" class="tenses-container"></div>
+
+          <section class="word-order-section" id="wordOrderSection">
+            <div class="phase-header">
+              <span class="phase-marker phase-marker-accent"></span>
+              <h2 class="phase-title">In a Real Sentence · Classical Latin Patterns</h2>
+              <span class="phase-line"></span>
+            </div>
+            <div class="word-order-grid" id="wordOrderGrid"></div>
+          </section>
+
+          <div class="extras-grid" id="extrasGrid">
+            <article class="extra-card" id="extraFormsCard"></article>
+            <article class="extra-card" id="extraExamplesCard"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INTERACTIVE CLASSICAL LATIN GRAMMAR GUIDE -->
+      <section id="view-guide" class="view-section" hidden>
+        <div class="guide-header">
+          <div>
+            <h2 class="section-title">Classical Latin Verb &amp; Case Guide</h2>
+            <p class="section-subtitle">The 4 core systems that unlock Latin verbs and nouns — interactive and visual.</p>
+          </div>
+        </div>
+
+        <article class="guide-card guide-card-hero">
+          <div class="guide-card-head">
+            <div>
+              <span class="guide-step-pill">Rule 1 · The 4 Conjugations &amp; Principal Parts</span>
+              <h3 class="guide-card-title">Live Latin Conjugation &amp; Principal Parts Analyzer</h3>
+              <p class="guide-card-desc">Type any Latin verb (with or without macrons) to inspect its conjugation family (<code>-āre</code>, <code>-ēre</code>, <code>-ere</code>, <code>-īre</code>), 4 principal parts, Future pattern, and Subjunctive vowel shift!</p>
+            </div>
+          </div>
+
+          <div class="kof-controls">
+            <div class="kof-input-wrap">
+              <input type="text" id="laInput" class="kof-input" placeholder="Test any Latin verb (e.g. amo, moneo, duco, capio, audio, loquor, fero, sum)..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="action-btn" id="laUseCurrentBtn">Use current verb</button>
+            </div>
+            <div class="kof-samples" id="laSamples">
+              <span class="quick-chips-label">Try the models:</span>
+              <button type="button" class="quick-chip" data-la-sample="amo">amō (1st)</button>
+              <button type="button" class="quick-chip" data-la-sample="moneo">moneō (2nd)</button>
+              <button type="button" class="quick-chip" data-la-sample="duco">dūcō (3rd)</button>
+              <button type="button" class="quick-chip" data-la-sample="capio">capiō (3rd -iō)</button>
+              <button type="button" class="quick-chip" data-la-sample="audio">audiō (4th)</button>
+              <button type="button" class="quick-chip" data-la-sample="loquor">loquor (Dep.)</button>
+              <button type="button" class="quick-chip" data-la-sample="fero">ferō (Irreg.)</button>
+              <button type="button" class="quick-chip" data-la-sample="sum">sum (Irreg.)</button>
+            </div>
+          </div>
+
+          <div class="kof-result" id="laResult"></div>
+        </article>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <span class="guide-step-pill pill-present-soft">Rule 2 · Voices &amp; Deponents</span>
+            <h3 class="guide-card-title">Active vs. Passive Endings &amp; <em>Deponent</em> Verbs</h3>
+            <p class="guide-card-desc">Latin packs subject AND voice into a single verb ending — learn these 6 active and 6 passive endings and you unlock the entire Present system!</p>
+
+            <div class="sep-compare-table">
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <strong>Active</strong>
+                  <span class="pill pill-present-soft">Does action</span>
+                </div>
+                <div class="sep-row"><span>ego (I)</span><strong>-ō / -m</strong></div>
+                <div class="sep-row"><span>tū (you sg)</span><strong>-s</strong></div>
+                <div class="sep-row"><span>is/ea/id</span><strong>-t</strong></div>
+                <div class="sep-row"><span>nōs (we)</span><strong>-mus</strong></div>
+                <div class="sep-row"><span>vōs (you pl)</span><strong>-tis</strong></div>
+                <div class="sep-row"><span>eī/eae/ea</span><strong>-nt</strong></div>
+              </div>
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <strong>Passive</strong>
+                  <span class="pill pill-past-soft">Receives action</span>
+                </div>
+                <div class="sep-row"><span>ego (I)</span><strong>-or / -r</strong></div>
+                <div class="sep-row"><span>tū (you sg)</span><strong>-ris (-re)</strong></div>
+                <div class="sep-row"><span>is/ea/id</span><strong>-tur</strong></div>
+                <div class="sep-row"><span>nōs (we)</span><strong>-mur</strong></div>
+                <div class="sep-row"><span>vōs (you pl)</span><strong>-minī</strong></div>
+                <div class="sep-row"><span>eī/eae/ea</span><strong>-ntur</strong></div>
+              </div>
+            </div>
+
+            <div class="rule-block" style="margin-top: 12px;">
+              <div class="rule-block-title">Deponent &amp; Semi-Deponent Verbs (Passive in form, Active in meaning!):</div>
+              <div class="guide-verb-pills" style="margin-top: 8px;">
+                <button type="button" class="guide-verb-pill" data-jump-verb="loquor">loquor</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="sequor">sequor</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="conor">cōnor</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="utor">ūtor (+Abl)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="gaudeo">gaudeō (semi)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="audeo">audeō (semi)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="fio">fīō (semi)</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <span class="guide-step-pill pill-sep-soft">Rule 3 · Future &amp; Subjunctive Shortcuts</span>
+            <h3 class="guide-card-title"><em>Bo-Bi-Bu</em> vs. <em>A-E</em> &amp; “We Fear A Liar”</h3>
+            <p class="guide-card-desc">Two classic mnemonics that make Latin Future and Subjunctive effortless to recognize in reading:</p>
+
+            <div class="rule-blocks">
+              <div class="rule-block">
+                <div class="rule-block-title">Simple Future (Futūrum I)</div>
+                <p><strong>1st &amp; 2nd conj.</strong> use <code>-bō, -bis, -bit, -bimus, -bitis, -bunt</code> (<em>“In 1 and 2, use bo-bi-bu”</em>: <code>amābō</code>, <code>monēbō</code>).</p>
+                <p style="margin-top:4px"><strong>3rd &amp; 4th conj.</strong> use <code>-am, -ēs, -et, -ēmus, -ētis, -ent</code> (<em>“In 4 and 3, use a and e”</em>: <code>dūcam / dūcēs</code>, <code>audiam / audiēs</code>).</p>
+              </div>
+              <div class="rule-block">
+                <div class="rule-block-title">Present Subjunctive — “W<u>e</u> F<u>ea</u>r <u>A</u> L<u>ia</u>r”</div>
+                <p><strong>1st</strong> → <code>-ē-</code> (<code>amem</code>) · <strong>2nd</strong> → <code>-eā-</code> (<code>moneam</code>) · <strong>3rd</strong> → <code>-ā-</code> (<code>dūcam</code>) · <strong>3rd -iō / 4th</strong> → <code>-iā-</code> (<code>capiam</code>, <code>audiam</code>).</p>
+              </div>
+              <div class="rule-block">
+                <div class="rule-block-title">Imperfect Subjunctive — Zero Exceptions!</div>
+                <p>Take the <strong>full 2nd principal part (Present Infinitive)</strong> and tack on personal endings: <code>amāre + m = amārem</code>, <code>esse + m = essem</code>, <code>ferre + m = ferrem</code>!</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="guide-card guide-card-wide">
+            <span class="guide-step-pill pill-past-soft">Rule 4 · The 6 Latin Cases &amp; 5 Noun Declensions</span>
+            <h3 class="guide-card-title">How Latin Word Endings Show Who Does What (Case Reference)</h3>
+            <p class="guide-card-desc">Because Latin word order is flexible (typically Subject–Object–Verb), noun endings carry the grammar. Here are the 6 cases across all 5 declensions (singular / plural):</p>
+
+            <div class="case-table-wrap">
+              <table class="case-table">
+                <thead>
+                  <tr>
+                    <th>Case &amp; Function</th>
+                    <th>1st (-a, f)</th>
+                    <th>2nd (-us / -um, m/n)</th>
+                    <th>3rd (m/f / n)</th>
+                    <th>4th (-us / -ū, m/n)</th>
+                    <th>5th (-ēs, f/m)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="case-name">Nominative</span><span class="case-q">Subject (who / what?)</span></td>
+                    <td><span class="case-end">-a</span> / <span class="case-end">-ae</span></td>
+                    <td><span class="case-end">-us (-um)</span> / <span class="case-end">-ī (-a)</span></td>
+                    <td><span class="case-end">—</span> / <span class="case-end">-ēs (-a)</span></td>
+                    <td><span class="case-end">-us (-ū)</span> / <span class="case-end">-ūs (-ua)</span></td>
+                    <td><span class="case-end">-ēs</span> / <span class="case-end">-ēs</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="case-name">Genitive</span><span class="case-q">Possession (“of”)</span></td>
+                    <td><span class="case-end">-ae</span> / <span class="case-end">-ārum</span></td>
+                    <td><span class="case-end">-ī</span> / <span class="case-end">-ōrum</span></td>
+                    <td><span class="case-end">-is</span> / <span class="case-end">-um (-ium)</span></td>
+                    <td><span class="case-end">-ūs</span> / <span class="case-end">-uum</span></td>
+                    <td><span class="case-end">-eī (-ēī)</span> / <span class="case-end">-ērum</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="case-name">Dative</span><span class="case-q">Indirect Object (“to / for”)</span></td>
+                    <td><span class="case-end">-ae</span> / <span class="case-end">-īs</span></td>
+                    <td><span class="case-end">-ō</span> / <span class="case-end">-īs</span></td>
+                    <td><span class="case-end">-ī</span> / <span class="case-end">-ibus</span></td>
+                    <td><span class="case-end">-uī (-ū)</span> / <span class="case-end">-ibus</span></td>
+                    <td><span class="case-end">-eī (-ēī)</span> / <span class="case-end">-ēbus</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="case-name">Accusative</span><span class="case-q">Direct Object / Motion to</span></td>
+                    <td><span class="case-end">-am</span> / <span class="case-end">-ās</span></td>
+                    <td><span class="case-end">-um</span> / <span class="case-end">-ōs (-a)</span></td>
+                    <td><span class="case-end">-em (nom.)</span> / <span class="case-end">-ēs (-a)</span></td>
+                    <td><span class="case-end">-um (-ū)</span> / <span class="case-end">-ūs (-ua)</span></td>
+                    <td><span class="case-end">-em</span> / <span class="case-end">-ēs</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="case-name">Ablative</span><span class="case-q">By, with, from, in</span></td>
+                    <td><span class="case-end">-ā</span> / <span class="case-end">-īs</span></td>
+                    <td><span class="case-end">-ō</span> / <span class="case-end">-īs</span></td>
+                    <td><span class="case-end">-e (-ī)</span> / <span class="case-end">-ibus</span></td>
+                    <td><span class="case-end">-ū</span> / <span class="case-end">-ibus</span></td>
+                    <td><span class="case-end">-ē</span> / <span class="case-end">-ēbus</span></td>
+                  </tr>
+                  <tr>
+                    <td><span class="case-name">Vocative</span><span class="case-q">Direct address (“O ...!”)</span></td>
+                    <td colspan="5">Identical to Nominative everywhere <em>except</em> 2nd declension singular: <code>-us → -e</code> (<code>Mārce!</code>) and <code>-ius → -ī</code> (<code>fīlī!</code>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <div class="inv-box-title">Verbs taking special object cases (click to inspect):</div>
+              <div class="guide-verb-pills" style="margin-top: 8px;">
+                <button type="button" class="guide-verb-pill" data-jump-verb="impero">imperō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="persuadeo">persuādeō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="placeo">placeō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="noceo">noceō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="pareo">pāreō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="credo">crēdō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="parco">parcō (+Dat)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="utor">ūtor (+Abl)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="fruor">fruor (+Abl)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="careo">careō (+Abl)</button>
+                <button type="button" class="guide-verb-pill" data-jump-verb="obliviscor">oblīvīscor (+Gen)</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VOCABULARY -->
+      <section id="view-vocab" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Core Latin Vocabulary</h2>
+            <p class="section-subtitle" id="vocabSubtitle">Browse essential DCC Core Latin nouns, adjectives, and particles with gender (m / f / n), genitive singular, and declension.</p>
+          </div>
+          <div class="vocab-top-controls">
+            <label class="switch-chip" title="Hide m / f / n gender badges on nouns so you can quiz yourself">
+              <input type="checkbox" id="vocabQuizGender" />
+              <span>Hide gender (quiz me)</span>
+            </label>
+            <input type="text" id="vocabSearchInput" class="library-filter-input" placeholder="Search Latin or English..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="vocab-tip-banner">
+          <span class="vocab-art-badge is-m">m</span>
+          <span class="vocab-art-badge is-f">f</span>
+          <span class="vocab-art-badge is-n">n</span>
+          <span class="vocab-art-badge is-adj">adj</span>
+          <span class="vocab-art-badge is-adv">adv</span>
+          <span><strong>Declension &amp; gender shortcuts:</strong> 1st <code>-a, -ae</code> is mostly <strong>f</strong> (except PAIN: <code>poēta, agricola, incola, nauta</code> = <strong>m</strong>); 2nd <code>-us/-er</code> = <strong>m</strong>, <code>-um</code> = <strong>n</strong>; 4th <code>-us</code> = <strong>m</strong> (except <code>domus</code>, <code>manus</code> = <strong>f</strong>); 5th <code>-ēs</code> = <strong>f</strong> (except <code>diēs</code> = <strong>m</strong>).</span>
+        </div>
+
+        <div class="vocab-filter-group">
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">Tier</span>
+            <div class="vocab-chips" id="vocabLevelFilters">
+              <button type="button" class="filter-chip is-active" data-vocab-level="all">All Tiers</button>
+              <button type="button" class="filter-chip" data-vocab-level="Intro">Intro</button>
+              <button type="button" class="filter-chip" data-vocab-level="Core">Core</button>
+              <button type="button" class="filter-chip" data-vocab-level="Intermediate">Intermediate</button>
+              <button type="button" class="filter-chip" data-vocab-level="Advanced">Advanced</button>
+            </div>
+            <div class="segmented-sm vocab-art-filter" id="vocabGenFilters" role="group" aria-label="Filter by gender or part of speech">
+              <button type="button" class="seg-btn is-active" data-vocab-gen="all">All</button>
+              <button type="button" class="seg-btn" data-vocab-gen="m">m</button>
+              <button type="button" class="seg-btn" data-vocab-gen="f">f</button>
+              <button type="button" class="seg-btn" data-vocab-gen="n">n</button>
+              <button type="button" class="seg-btn" data-vocab-gen="adj">adj</button>
+              <button type="button" class="seg-btn" data-vocab-gen="adv">adv</button>
+            </div>
+          </div>
+
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">Theme</span>
+            <div class="vocab-chips" id="vocabThemeFilters"></div>
+          </div>
+        </div>
+
+        <div class="vocab-grid" id="vocabGrid"></div>
+        <div class="vocab-load-more" id="vocabLoadMore" hidden>
+          <button type="button" class="action-btn" id="vocabLoadMoreBtn">Show more words</button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SAVED & BROWSE LIBRARY -->
+      <section id="view-library" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Saved Verbs &amp; Full Dictionary</h2>
+            <p class="section-subtitle" id="librarySubtitle">Explore all curated Classical Latin verbs by tier, conjugation, deponent status, or your bookmarks.</p>
+          </div>
+          <div class="library-search-wrap">
+            <input type="text" id="libraryFilterInput" class="library-filter-input" placeholder="Filter list..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="library-filters" id="libraryFilters">
+          <button type="button" class="filter-chip is-active" data-filter="saved">★ Saved</button>
+          <button type="button" class="filter-chip" data-filter="all">All Verbs</button>
+          <button type="button" class="filter-chip" data-filter="Intro">Intro</button>
+          <button type="button" class="filter-chip" data-filter="Core">Core</button>
+          <button type="button" class="filter-chip" data-filter="Intermediate">Intermediate</button>
+          <button type="button" class="filter-chip" data-filter="Advanced">Advanced</button>
+          <button type="button" class="filter-chip" data-filter="1">1st (-āre)</button>
+          <button type="button" class="filter-chip" data-filter="2">2nd (-ēre)</button>
+          <button type="button" class="filter-chip" data-filter="3">3rd (-ere)</button>
+          <button type="button" class="filter-chip" data-filter="3io">3rd -iō</button>
+          <button type="button" class="filter-chip" data-filter="4">4th (-īre)</button>
+          <button type="button" class="filter-chip" data-filter="irreg">Irregular</button>
+          <button type="button" class="filter-chip" data-filter="deponent">Deponent</button>
+          <button type="button" class="filter-chip" data-filter="gov">+ Dat / Abl / Gen</button>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- VIEW 5: QUICK DRILL -->
+      <section id="view-drill" class="view-section" hidden>
+        <div class="drill-shell">
+          <div class="drill-top">
+            <div>
+              <h2 class="section-title">Quick Conjugation Drill</h2>
+              <p class="section-subtitle">Practice Latin conjugations across Indicative &amp; Subjunctive in Active and Passive voices. Macrons are optional when typing answers.</p>
+            </div>
+            <div class="drill-stats">
+              <div class="stat-pill">
+                <span class="stat-label">Streak</span>
+                <span class="stat-value" id="drillStreak">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="drillScore">0 / 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="drill-controls">
+            <div class="drill-select-group">
+              <label for="drillPoolSelect">Verb pool</label>
+              <select id="drillPoolSelect">
+                <option value="introCore">Intro &amp; Core Verbs</option>
+                <option value="conj12">1st &amp; 2nd Conjugation</option>
+                <option value="conj34">3rd, 3rd -iō &amp; 4th Conjugation</option>
+                <option value="irreg">Irregular Verbs</option>
+                <option value="deponent">Deponent Verbs</option>
+                <option value="saved">My Saved Verbs</option>
+                <option value="all">All Verbs</option>
+              </select>
+            </div>
+            <div class="drill-select-group">
+              <label for="drillTenseSelect">Tenses</label>
+              <select id="drillTenseSelect">
+                <option value="core">Core 4 (Praesens, Imperfectum, Perfectum, Futūrum I)</option>
+                <option value="indicative">All 6 Indicative Tenses</option>
+                <option value="subjunctive">All 4 Subjunctive Tenses</option>
+                <option value="all10">All 10 Tenses &amp; Moods</option>
+                <option value="pres">Praesens only</option>
+                <option value="imp">Imperfectum only</option>
+                <option value="perf">Perfectum only</option>
+                <option value="plup">Plūsquamperfectum only</option>
+                <option value="fut1">Futūrum I only</option>
+                <option value="fut2">Futūrum II only</option>
+                <option value="subjPres">Praesens Coniūnctīvī only</option>
+                <option value="subjImp">Imperfectum Coniūnctīvī only</option>
+                <option value="subjPerf">Perfectum Coniūnctīvī only</option>
+                <option value="subjPlup">Plūsquamperfectum Coni. only</option>
+              </select>
+            </div>
+            <div class="drill-select-group">
+              <label for="drillVoiceSelect">Voice</label>
+              <select id="drillVoiceSelect">
+                <option value="active">Active</option>
+                <option value="passive">Passive</option>
+                <option value="both">Both Active &amp; Passive</option>
+              </select>
+            </div>
+          </div>
+
+          <article class="drill-card" id="drillCard">
+            <div class="drill-card-meta">
+              <span class="drill-tense-badge" id="drillTenseBadge">—</span>
+              <span class="drill-tense-en" id="drillTenseEn">—</span>
+            </div>
+            <div class="drill-verb-prompt">
+              <span class="drill-infinitive" id="drillInfinitive">—</span>
+              <span class="drill-meaning" id="drillMeaning">—</span>
+            </div>
+            <form class="drill-form" id="drillForm">
+              <div class="drill-input-row">
+                <span class="drill-pronoun" id="drillPronoun">ego</span>
+                <input type="text" id="drillAnswerInput" class="drill-input" placeholder="Type Latin form (macrons optional)..." autocomplete="off" autocorrect="off" spellcheck="false" />
+                <button type="submit" class="primary-btn" id="drillSubmitBtn">Check</button>
+              </div>
+              <div class="quick-chips-bar" id="drillAccentBar" style="margin-top: 10px; justify-content: flex-start;">
+                <span class="quick-chips-label">Macrons (optional):</span>
+                <button type="button" class="quick-chip" data-insert-char="ā">ā</button>
+                <button type="button" class="quick-chip" data-insert-char="ē">ē</button>
+                <button type="button" class="quick-chip" data-insert-char="ī">ī</button>
+                <button type="button" class="quick-chip" data-insert-char="ō">ō</button>
+                <button type="button" class="quick-chip" data-insert-char="ū">ū</button>
+              </div>
+            </form>
+            <div class="drill-feedback" id="drillFeedback" hidden></div>
+            <div class="drill-card-footer">
+              <button type="button" class="ghost-btn" id="drillHintBtn">Show hint</button>
+              <button type="button" class="ghost-btn" id="drillInspectBtn">Inspect full table</button>
+              <button type="button" class="action-btn" id="drillNextBtn">Next verb →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="verbs-data.js?v=1"></script>
+  <script src="conjugator.js?v=1"></script>
+  <script src="learner-extras.js?v=1"></script>
+  <script src="vocab-data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

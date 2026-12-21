@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Coniugā — Latin Verb Studio Theme Overrides
+   Aegean teal & imperial gold accents + m / f / n gender badges
+   ========================================================================== */
+
+:root {
+  --primary: #0F766E;        /* Aegean teal */
+  --primary-hover: #115E59;
+  --primary-soft: #F0FDFA;
+  --accent: #B45309;         /* Imperial bronze-gold */
+  --accent-soft: #FFFBEB;
+
+  /* Latin noun gender badge colors (m / f / n) */
+  --gen-m-bg: #EEF4FF;
+  --gen-m-fg: #1D4ED8;
+  --gen-m-border: #BFDBFE;
+
+  --gen-f-bg: #FDF2F8;
+  --gen-f-fg: #BE185D;
+  --gen-f-border: #FBCFE8;
+
+  --gen-n-bg: #ECFDF5;
+  --gen-n-fg: #15803D;
+  --gen-n-border: #BBF7D0;
+}
+
+[data-theme="dark"] {
+  --primary: #2DD4BF;
+  --primary-hover: #5EEAD4;
+  --primary-soft: rgba(20, 184, 166, 0.16);
+  --accent: #FBBF24;
+  --accent-soft: rgba(251, 191, 36, 0.16);
+
+  --gen-m-bg: rgba(59, 130, 246, 0.18);
+  --gen-m-fg: #93C5FD;
+  --gen-m-border: rgba(59, 130, 246, 0.34);
+
+  --gen-f-bg: rgba(236, 72, 153, 0.18);
+  --gen-f-fg: #F9A8D4;
+  --gen-f-border: rgba(236, 72, 153, 0.34);
+
+  --gen-n-bg: rgba(34, 197, 94, 0.18);
+  --gen-n-fg: #86EFAC;
+  --gen-n-border: rgba(34, 197, 94, 0.34);
+}
+
+.brand-mark {
+  color: #0F766E;
+}
+
+/* Latin gender badges (m / f / n) */
+.vocab-art-badge.is-m {
+  background: var(--gen-m-bg);
+  color: var(--gen-m-fg);
+  border: 1px solid var(--gen-m-border);
+}
+
+.vocab-art-badge.is-f {
+  background: var(--gen-f-bg);
+  color: var(--gen-f-fg);
+  border: 1px solid var(--gen-f-border);
+}
+
+.vocab-art-badge.is-n {
+  background: var(--gen-n-bg);
+  color: var(--gen-n-fg);
+  border: 1px solid var(--gen-n-border);
+}
+
+.pill-conj {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.pill-deponent {
+  background: var(--cond-bg);
+  color: var(--cond-color);
+  border: 1px solid var(--cond-border);
+}
+
+.pill-case {
+  background: var(--accent-soft);
+  color: var(--past-color);
+  border: 1px solid var(--past-border);
+}
+
+/* Non-interactive rows (since Latin has no audio/TTS) */
+.conj-row.is-static,
+.matrix-cell.is-static,
+.wo-card.is-static,
+.prep-row.is-static,
+.extra-row.is-static,
+.example-item.is-static,
+.vocab-card.is-static-audio {
+  cursor: default;
+}
+
+.wo-card.is-static:hover {
+  transform: none;
+}
+
+.vocab-grid.is-quiz-mode .vocab-card[data-has-article="true"] {
+  cursor: pointer;
+}
+
+/* Case & Declension table in Grammar Guide */
+.case-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.case-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+  background: var(--surface);
+}
+
+.case-table th,
+.case-table td {
+  padding: 8px 11px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.case-table th {
+  background: var(--bg-subtle);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.case-table tr:last-child td {
+  border-bottom: none;
+}
+
+.case-table .case-name {
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.case-table .case-q {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.case-end {
+  font-weight: 700;
+  color: var(--primary);
+}

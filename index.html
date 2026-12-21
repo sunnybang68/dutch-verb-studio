@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/style.css?v=8" />
   <script src="./shared/theme.js?v=1"></script>
-  <script src="./shared/lang-switcher.js?v=2" defer></script>
+  <script src="./shared/lang-switcher.js?v=3" defer></script>
   <style>
     .hub-container {
       max-width: 960px;
@@ -187,6 +187,30 @@
 
     [data-theme="dark"] .lang-card.is-spanish .lang-card-footer {
       color: #F87171;
+    }
+
+    .lang-mark.is-latin {
+      background: #0F766E;
+    }
+
+    .lang-mark.is-latin::after {
+      background: #F59E0B;
+    }
+
+    .lang-card.is-latin:hover {
+      border-color: #0F766E;
+    }
+
+    [data-theme="dark"] .lang-card.is-latin:hover {
+      border-color: #2DD4BF;
+    }
+
+    .lang-card.is-latin .lang-card-footer {
+      color: #0F766E;
+    }
+
+    [data-theme="dark"] .lang-card.is-latin .lang-card-footer {
+      color: #2DD4BF;
     }
 
     .lang-code {
@@ -412,6 +436,29 @@
           </div>
         </a>
 
+        <!-- Latin -->
+        <a href="./latin/index.html" class="lang-card is-latin">
+          <div>
+            <div class="lang-card-top">
+              <span class="lang-mark is-latin" aria-hidden="true">L</span>
+              <span class="lang-code">LA · Latīna</span>
+            </div>
+            <h2 class="lang-name">Latin — Coniugā</h2>
+            <p class="lang-native">Classical Latin Verb &amp; Vocabulary Studio</p>
+            <p class="lang-desc">All 10 tenses &amp; moods across Active &amp; Passive voices (20 paradigms), toggleable macrons, deponents, 6-case &amp; 5-declension guide, core vocab, and drills.</p>
+            <div class="lang-tags">
+              <span class="lang-tag">10 Tenses × Act/Pass</span>
+              <span class="lang-tag">6 Cases Guide</span>
+              <span class="lang-tag">Macrons Toggle</span>
+              <span class="lang-tag">Quick Drill</span>
+            </div>
+          </div>
+          <div class="lang-card-footer">
+            <span>Open Latin Studio</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
         <!-- Future Language Slot -->
         <div class="lang-card lang-card-placeholder" aria-hidden="true">
           <div>
@@ -423,7 +470,7 @@
             <p class="lang-desc" style="margin-top: 8px;">Add a new sibling folder (e.g. <code>italian/</code>, <code>portuguese/</code>, <code>japanese/</code>) and register it in <code>shared/lang-switcher.js</code>.</p>
           </div>
           <div class="lang-card-footer" style="color: var(--text-muted);">
-            <span>Ready for language #5</span>
+            <span>Ready for language #6</span>
           </div>
         </div>
       </section>

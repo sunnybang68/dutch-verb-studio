@@ -41,6 +41,15 @@
       path: "spanish/index.html",
       color: "#991B1B",
       dot: "#F59E0B"
+    },
+    {
+      id: "latin",
+      code: "LA",
+      name: "Latin",
+      app: "Coniugā",
+      path: "latin/index.html",
+      color: "#0F766E",
+      dot: "#F59E0B"
     }
     // Add any future language right here — every page's topbar updates automatically!
   ];

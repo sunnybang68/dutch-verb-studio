@@ -21,6 +21,10 @@ A personal, zero-dependency suite of tailored language learning companions shari
 - All 17 RAE tenses & moods: 10 Indicativo (`Indefinido`, `Imperfecto`, `Pretérito perfecto`, `Pluscuamperfecto`, `Pretérito anterior`, `Presente`, `Futuro simple`, `Futuro perfecto`, `Condicional simple`, `Condicional compuesto`) + `Futuro próximo`, and all 6 Subjuntivo (`Presente`, `Imperfecto -ra/-se`, `Perfecto`, `Pluscuamperfecto`, `Futuro`, `Futuro perfecto`).
 - 210 curated verbs, boot stem-changes (`e→ie`, `o→ue`, `e→i`, `u→ue`), `-car`/`-gar`/`-zar` & `-go`/`-zco` rules, `ser`/`estar` & `por`/`para` guide, optional `vosotros` toggle, 300 CEFR `el`/`la` vocabulary words, `es-ES` audio, and Quick Drill with accent keys.
 
+### 5. Coniugā — Latin Verb Studio (`latin/`) — **10 Tenses & Moods × Active / Passive (20 Paradigms)**
+- All 10 canonical Classical Latin finite tenses & moods across **both Active and Passive voices**: 6 Indicative (`Praesens`, `Imperfectum`, `Futūrum I`, `Perfectum`, `Plūsquamperfectum`, `Futūrum II`) + all 4 Subjunctive / `Coniūnctīvus` (`Praesens`, `Imperfectum`, `Perfectum`, `Plūsquamperfectum`), plus Imperatives, all 4 Participles, Gerundive, and Infinitives.
+- 175 curated DCC Core Latin verbs across irregulars (`sum`, `possum`, `volō`, `nōlō`, `mālō`, `eō`, `ferō`, `fīō`, `dō`), 1st–4th conjugations, deponents, and semi-deponents, with toggleable Classical macrons (`ā ē ī ō ū`), 6-case & 5-declension visual guide, 329 core vocabulary words (`m`/`f`/`n` quiz mode), and macron-optional Quick Drill (text-only, no TTS).
+
 ## Structure
 
 ```text
@@ -33,7 +37,8 @@ lang-learning/
 ├── dutch/              # Vervoeg — Dutch Verb Studio (8 tenses)
 ├── german/             # Konjugier — German Verb Studio (12 tenses & moods)
 ├── french/             # Conjugue — French Verb Studio (15 tenses & moods)
-└── spanish/            # Conjuga — Spanish Verb Studio (17 tenses & moods)
+├── spanish/            # Conjuga — Spanish Verb Studio (17 tenses & moods)
+└── latin/              # Coniugā — Classical Latin Verb Studio (10 tenses × Act/Pass)
 ```
 
 ## How to Open
