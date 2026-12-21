@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vervoeg — Dutch Verb Conjugator</title>
+  <meta name="description" content="Personal Dutch verb conjugator with live top-down search suggestions and all 8 tenses from past to future." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn" aria-label="Vervoeg Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg" />
+              <path d="M9 9.5L15.1 23H16.9L23 9.5H19.9L16 18.8L12.1 9.5H9Z" fill="#FBF9F6" />
+              <circle cx="24" cy="9" r="2.6" fill="#F26419" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Vervoeg</span>
+            <span class="brand-sub">Dutch Verb Studio</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="App Views">
+          <button type="button" class="nav-tab is-active" data-view="conjugator">
+            Conjugator
+          </button>
+          <button type="button" class="nav-tab" data-view="library">
+            Saved &amp; Browse
+            <span class="nav-badge" id="savedCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="drill">
+            Quick Drill
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" class="icon-pill-btn" id="randomVerbBtn" title="Pick a random verb (R)">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h2v2M4 17l5-5M18 3l-6 6M16 17h2v-2M4 3l14 14" />
+            </svg>
+            <span class="btn-label">Random</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2v2M10 16v2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M2 10h2M16 10h2M4.34 15.66l1.42-1.42M14.24 5.76l1.42-1.42" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+      <!-- ================================================================
+           VIEW 1: CONJUGATOR (Search + Full Tense Timeline)
+      ================================================================= -->
+      <section id="view-conjugator" class="view-section is-active">
+        <!-- Hero Search Area with Top-Down Autocomplete Menu -->
+        <div class="search-stage">
+          <div class="search-box-wrap" id="searchBoxWrap">
+            <div class="search-field" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestionsMenu">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="6" />
+                  <path d="M13.5 13.5L17.5 17.5" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="verbSearchInput"
+                class="search-input"
+                placeholder="Type a Dutch verb, form, or English meaning (e.g. spreken, kwam, arrive)..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-autocomplete="list"
+                aria-controls="suggestionsMenu"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+              <kbd class="search-kbd" id="searchKbd" title="Press / to search">/</kbd>
+            </div>
+
+            <!-- Top-Down Suggestion Dropdown Menu -->
+            <div class="suggestions-dropdown" id="suggestionsDropdown" hidden>
+              <div class="suggestions-header" id="suggestionsHeader"></div>
+              <ul class="suggestions-list" id="suggestionsMenu" role="listbox" aria-label="Verb suggestions"></ul>
+              <div class="suggestions-footer">
+                <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+                <span><kbd>↵</kbd> select</span>
+                <span><kbd>esc</kbd> close</span>
+                <span class="suggestions-meta" id="suggestionsMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Recent & Starter Verb Chips -->
+          <div class="quick-chips-bar" id="quickChipsBar" aria-label="Recent and popular verbs"></div>
+        </div>
+
+        <!-- Conjugated Verb Stage -->
+        <div id="verbStage" class="verb-stage">
+          <!-- Verb Header Card -->
+          <article class="verb-hero-card" id="verbHeroCard">
+            <div class="verb-hero-top">
+              <div class="verb-title-block">
+                <div class="verb-headline-row">
+                  <h1 class="verb-headline" id="verbHeadline">—</h1>
+                  <button type="button" class="speak-btn" id="speakVerbBtn" title="Listen in Dutch (nl-NL)" aria-label="Pronounce verb">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 8v4h3.5L11 16V4L6.5 8H3Z" />
+                      <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.5 6.5 0 0 1 0 9.4" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="verb-english" id="verbEnglish">—</p>
+                <div class="verb-badges" id="verbBadges"></div>
+              </div>
+
+              <div class="verb-hero-actions">
+                <div class="aux-switcher" id="auxSwitcher" hidden>
+                  <span class="aux-switcher-label">Auxiliary:</span>
+                  <div class="segmented-sm" role="group" aria-label="Choose auxiliary verb">
+                    <button type="button" class="seg-btn" data-aux="hebben">hebben</button>
+                    <button type="button" class="seg-btn" data-aux="zijn">zijn</button>
+                  </div>
+                </div>
+                <div class="hero-btn-group">
+                  <button type="button" class="action-btn" id="saveVerbBtn" aria-pressed="false">
+                    <svg class="star-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                      <path d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.22L10 14.48 5.3 16.95l.9-5.22-3.8-3.7 5.25-.77L10 2.5Z" />
+                    </svg>
+                    <span id="saveVerbText">Save</span>
+                  </button>
+                  <button type="button" class="action-btn" id="copyPartsBtn" title="Copy principal parts">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="7" width="9" height="10" rx="2" />
+                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                    </svg>
+                    <span id="copyPartsText">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Principal Parts Strip (Stamtijden) -->
+            <div class="stamtijden-strip" id="stamtijdenStrip"></div>
+
+            <!-- Grammar Notes Callout -->
+            <div class="grammar-notes" id="grammarNotes" hidden></div>
+          </article>
+
+          <!-- Timeline Filter Bar & Learner Controls -->
+          <div class="controls-bar">
+            <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
+              <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
+                All Tenses <span class="tl-count">8</span>
+              </button>
+              <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Past
+              </button>
+              <button type="button" class="tl-pill tl-present" data-group="present" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Present
+              </button>
+              <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Future
+              </button>
+              <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Conditional
+              </button>
+            </div>
+
+            <div class="view-toggles">
+              <label class="switch-chip" title="Show question/inversion form for jij (drops -t)">
+                <input type="checkbox" id="toggleInversion" checked />
+                <span>jij-inversion</span>
+              </label>
+              <label class="switch-chip" title="Color-code stem, endings, auxiliary, and separable prefix">
+                <input type="checkbox" id="toggleHighlight" checked />
+                <span>Highlight parts</span>
+              </label>
+              <div class="segmented-sm" role="group" aria-label="Layout mode">
+                <button type="button" class="seg-btn is-active" data-layout="cards">Cards</button>
+                <button type="button" class="seg-btn" data-layout="table">Matrix</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlight Legend (shown when Highlight Parts is ON) -->
+          <div class="highlight-legend" id="highlightLegend">
+            <span class="legend-title">Color guide:</span>
+            <span class="legend-item"><span class="seg-demo seg-aux">aux</span> auxiliary</span>
+            <span class="legend-item"><span class="seg-demo seg-stem">stam</span><span class="seg-demo seg-ending">ending</span> finite verb</span>
+            <span class="legend-item"><span class="seg-demo seg-pp">ge-…</span> participle</span>
+            <span class="legend-item"><span class="seg-demo seg-sep">op</span> separable prefix</span>
+            <span class="legend-item"><span class="seg-demo seg-refl">me</span> reflexive</span>
+            <span class="legend-tip">Tip: Click any conjugated row to hear Dutch pronunciation.</span>
+          </div>
+
+          <!-- Tenses Grid / Matrix Container -->
+          <div id="tensesContainer" class="tenses-container"></div>
+
+          <!-- Imperative, Participles & Context Examples -->
+          <div class="extras-grid" id="extrasGrid">
+            <article class="extra-card" id="extraFormsCard"></article>
+            <article class="extra-card" id="extraExamplesCard"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: SAVED & BROWSE LIBRARY
+      ================================================================= -->
+      <section id="view-library" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Saved Verbs &amp; Full Dictionary</h2>
+            <p class="section-subtitle" id="librarySubtitle">Explore all curated Dutch verbs by level, type, or your personal bookmarks.</p>
+          </div>
+          <div class="library-search-wrap">
+            <input type="text" id="libraryFilterInput" class="library-filter-input" placeholder="Filter list..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="library-filters" id="libraryFilters">
+          <button type="button" class="filter-chip is-active" data-filter="saved">★ Saved</button>
+          <button type="button" class="filter-chip" data-filter="all">All Verbs</button>
+          <button type="button" class="filter-chip" data-filter="A1">A1</button>
+          <button type="button" class="filter-chip" data-filter="A2">A2</button>
+          <button type="button" class="filter-chip" data-filter="B1">B1</button>
+          <button type="button" class="filter-chip" data-filter="B2">B2</button>
+          <button type="button" class="filter-chip" data-filter="strong">Strong &amp; Irregular</button>
+          <button type="button" class="filter-chip" data-filter="weak">Weak (Regular)</button>
+          <button type="button" class="filter-chip" data-filter="sep">Separable</button>
+          <button type="button" class="filter-chip" data-filter="refl">Reflexive</button>
+          <button type="button" class="filter-chip" data-filter="zijn">Uses zijn</button>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: QUICK DRILL (Interactive Practice)
+      ================================================================= -->
+      <section id="view-drill" class="view-section" hidden>
+        <div class="drill-shell">
+          <div class="drill-top">
+            <div>
+              <h2 class="section-title">Quick Conjugation Drill</h2>
+              <p class="section-subtitle">Practice typing Dutch conjugations across present, past, perfect, and future tenses.</p>
+            </div>
+            <div class="drill-stats">
+              <div class="stat-pill">
+                <span class="stat-label">Streak</span>
+                <span class="stat-value" id="drillStreak">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="drillScore">0 / 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="drill-controls">
+            <div class="drill-select-group">
+              <label for="drillPoolSelect">Verb pool</label>
+              <select id="drillPoolSelect">
+                <option value="a1a2">Essential A1–A2</option>
+                <option value="strong">Strong &amp; Irregular</option>
+                <option value="sep">Separable Verbs</option>
+                <option value="saved">My Saved Verbs</option>
+                <option value="all">All Verbs</option>
+              </select>
+            </div>
+            <div class="drill-select-group">
+              <label for="drillTenseSelect">Tenses</label>
+              <select id="drillTenseSelect">
+                <option value="core">Core 4 (O.T.T., O.V.T., V.T.T., O.T.T.T.)</option>
+                <option value="all8">All 8 Tenses</option>
+                <option value="ott">O.T.T. (Present) only</option>
+                <option value="ovt">O.V.T. (Simple Past) only</option>
+                <option value="vtt">V.T.T. (Present Perfect) only</option>
+              </select>
+            </div>
+          </div>
+
+          <article class="drill-card" id="drillCard">
+            <div class="drill-card-meta">
+              <span class="drill-tense-badge" id="drillTenseBadge">—</span>
+              <span class="drill-tense-en" id="drillTenseEn">—</span>
+            </div>
+            <div class="drill-verb-prompt">
+              <span class="drill-infinitive" id="drillInfinitive">—</span>
+              <span class="drill-meaning" id="drillMeaning">—</span>
+            </div>
+            <form class="drill-form" id="drillForm">
+              <div class="drill-input-row">
+                <span class="drill-pronoun" id="drillPronoun">ik</span>
+                <input type="text" id="drillAnswerInput" class="drill-input" placeholder="Type conjugated form..." autocomplete="off" autocorrect="off" spellcheck="false" />
+                <button type="submit" class="primary-btn" id="drillSubmitBtn">Check</button>
+              </div>
+            </form>
+            <div class="drill-feedback" id="drillFeedback" hidden></div>
+            <div class="drill-card-footer">
+              <button type="button" class="ghost-btn" id="drillHintBtn">Show hint</button>
+              <button type="button" class="ghost-btn" id="drillInspectBtn">Inspect full table</button>
+              <button type="button" class="action-btn" id="drillNextBtn">Next verb →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <!-- Classic script loading ensures seamless support over both file:// and http:// -->
+  <script src="verbs-data.js"></script>
+  <script src="conjugator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
