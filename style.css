@@ -2251,6 +2251,253 @@ button {
   color: var(--text);
 }
 
+.future-usage-note {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: var(--radius-md);
+  background: var(--future-bg);
+  border: 1px solid var(--future-border);
+  font-size: 0.84rem;
+  color: var(--text);
+}
+
+.future-note-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--future-color);
+  margin-bottom: 7px;
+}
+
+.future-note-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  line-height: 1.48;
+}
+
+.future-note-ex {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--future-border);
+  font-style: italic;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.future-note-ex:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ==========================================================================
+   VIEW 3: VOCABULARY LISTS (CEFR & THEMES, DE/HET & PLURALS)
+   ========================================================================== */
+.vocab-top-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.vocab-tip-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 15px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.vocab-tip-banner code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86em;
+  background: var(--surface);
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.vocab-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.vocab-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.vocab-filter-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  min-width: 74px;
+}
+
+.vocab-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.vocab-art-filter {
+  margin-left: auto;
+}
+
+.vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vocab-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.vocab-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.vocab-card.is-speaking {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.vocab-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vocab-word-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.vocab-art-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  transition: all 0.15s ease;
+}
+
+.vocab-art-badge.is-de {
+  background: var(--present-bg);
+  color: var(--present-color);
+  border: 1px solid var(--present-border);
+}
+
+.vocab-art-badge.is-het {
+  background: var(--past-bg);
+  color: var(--past-color);
+  border: 1px solid var(--past-border);
+}
+
+.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  border-color: var(--border-strong);
+}
+
+.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge::after {
+  content: "?";
+}
+
+.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge .art-text {
+  display: none;
+}
+
+.vocab-word {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vocab-en {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.vocab-plural-row {
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.vocab-plural-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.vocab-plural-val {
+  color: var(--text);
+  font-weight: 700;
+  text-align: right;
+}
+
+.vocab-plural-val.is-uncountable {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-style: italic;
+}
+
+.vocab-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 /* ==========================================================================
    VIEW 2: SAVED & BROWSE LIBRARY
    ========================================================================== */
@@ -2637,7 +2884,8 @@ button {
   .kof-steps-row {
     grid-template-columns: 1fr;
   }
-  .library-grid {
+  .library-grid,
+  .vocab-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -2650,12 +2898,18 @@ button {
   .main-nav {
     order: 3;
     width: 100%;
-    justify-content: space-between;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
   }
   .nav-tab {
-    flex: 1;
+    flex: 0 0 auto;
+    white-space: nowrap;
     justify-content: center;
-    padding: 7px 8px;
+    padding: 7px 11px;
     font-size: 0.8rem;
   }
   .btn-label {
@@ -2672,9 +2926,13 @@ button {
     grid-template-columns: 1fr;
   }
   .library-grid,
+  .vocab-grid,
   .drill-controls,
   .sep-compare-table {
     grid-template-columns: 1fr;
+  }
+  .vocab-art-filter {
+    margin-left: 0;
   }
   .drill-input-row {
     flex-wrap: wrap;

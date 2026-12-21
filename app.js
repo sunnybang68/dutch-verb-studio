@@ -10,6 +10,9 @@
   const VERBS = window.DUTCH_VERBS || [];
   const C = window.DutchConjugator;
   const EXTRAS = window.DutchLearnerExtras;
+  const VOCAB = window.DUTCH_VOCAB || [];
+  const VOCAB_THEMES = window.DUTCH_VOCAB_THEMES || [];
+  const VOCAB_THEME_MAP = new Map(VOCAB_THEMES.map((t) => [t.id, t]));
   const SEARCH_INDEX = C.buildSearchIndex(VERBS);
   const VERB_BY_INF = new Map(VERBS.map((v) => [v.inf.toLowerCase(), v]));
 
@@ -51,6 +54,12 @@
     // Library state
     libraryFilter: "saved",
     libraryQuery: "",
+    // Vocabulary state
+    vocabLevel: "all",
+    vocabTheme: "all",
+    vocabArt: "all",
+    vocabQuery: "",
+    vocabQuizArticles: false,
     // Drill state
     drill: {
       current: null,
@@ -78,6 +87,7 @@
     views: {
       conjugator: document.getElementById("view-conjugator"),
       guide: document.getElementById("view-guide"),
+      vocab: document.getElementById("view-vocab"),
       library: document.getElementById("view-library"),
       drill: document.getElementById("view-drill")
     },
@@ -122,6 +132,14 @@
     kofUseCurrentBtn: document.getElementById("kofUseCurrentBtn"),
     kofSamples: document.getElementById("kofSamples"),
     kofResult: document.getElementById("kofResult"),
+
+    vocabSubtitle: document.getElementById("vocabSubtitle"),
+    vocabQuizArticles: document.getElementById("vocabQuizArticles"),
+    vocabSearchInput: document.getElementById("vocabSearchInput"),
+    vocabLevelFilters: document.getElementById("vocabLevelFilters"),
+    vocabArtFilters: document.getElementById("vocabArtFilters"),
+    vocabThemeFilters: document.getElementById("vocabThemeFilters"),
+    vocabGrid: document.getElementById("vocabGrid"),
 
     librarySubtitle: document.getElementById("librarySubtitle"),
     libraryFilterInput: document.getElementById("libraryFilterInput"),
@@ -276,6 +294,9 @@
     });
     if (viewName === "library") {
       renderLibrary();
+    } else if (viewName === "vocab") {
+      renderVocabThemes();
+      renderVocab();
     } else if (viewName === "guide") {
       if (!els.kofInput.value.trim() && state.currentVerb) {
         els.kofInput.value = state.currentVerb.inf;
@@ -1069,6 +1090,13 @@
             "</div>"
         )
         .join("") +
+      "</div>" +
+      '<div class="future-usage-note">' +
+      '<div class="future-note-title">Good to know about talking about the future</div>' +
+      '<ol class="future-note-list">' +
+      '<li>Usually in Dutch we just use the <strong>present simple (O.T.T.)</strong> in a sentence about the future — e.g. <span class="future-note-ex" data-speak="Volgend jaar spreek jij vloeiend Nederlands." title="Click to listen">Volgend jaar spreek jij vloeiend Nederlands.</span></li>' +
+      '<li>Sometimes we use <strong>gaan</strong>, which is more colloquial than <em>zullen</em> — e.g. <span class="future-note-ex" data-speak="Jij gaat binnen een jaar vloeiend Nederlands spreken." title="Click to listen">Jij gaat binnen een jaar vloeiend Nederlands spreken.</span></li>' +
+      "</ol>" +
       "</div>";
   }
 
@@ -1086,6 +1114,124 @@
       "</span>" +
       "</div>"
     );
+  }
+
+  // =========================================================================
+  // Vocabulary Lists (CEFR & Themes, de/het & Plurals)
+  // =========================================================================
+  function renderVocabThemes() {
+    if (!els.vocabThemeFilters) return;
+    const chips = [
+      '<button type="button" class="filter-chip' +
+        (state.vocabTheme === "all" ? " is-active" : "") +
+        '" data-vocab-theme="all">All Themes (' +
+        VOCAB.length +
+        ")</button>"
+    ];
+    VOCAB_THEMES.forEach((t) => {
+      const count = VOCAB.filter((w) => w.theme === t.id).length;
+      chips.push(
+        '<button type="button" class="filter-chip' +
+          (state.vocabTheme === t.id ? " is-active" : "") +
+          '" data-vocab-theme="' +
+          escapeHtml(t.id) +
+          '">' +
+          escapeHtml(t.label) +
+          " (" +
+          count +
+          ")</button>"
+      );
+    });
+    els.vocabThemeFilters.innerHTML = chips.join("");
+  }
+
+  function renderVocab() {
+    if (!els.vocabGrid) return;
+    const q = state.vocabQuery.trim().toLowerCase();
+
+    const list = VOCAB.filter((item) => {
+      if (state.vocabLevel !== "all" && item.level !== state.vocabLevel) return false;
+      if (state.vocabTheme !== "all" && item.theme !== state.vocabTheme) return false;
+      if (state.vocabArt !== "all" && item.art !== state.vocabArt) return false;
+      if (q) {
+        const hay =
+          (item.art + " " + item.word + " " + (item.plural || "") + " " + item.en).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const deCount = list.filter((x) => x.art === "de").length;
+    const hetCount = list.filter((x) => x.art === "het").length;
+    els.vocabSubtitle.textContent =
+      "Showing " +
+      list.length +
+      " of " +
+      VOCAB.length +
+      " nouns (" +
+      deCount +
+      " de-words · " +
+      hetCount +
+      " het-words).";
+
+    els.vocabGrid.classList.toggle("is-quiz-mode", state.vocabQuizArticles);
+
+    if (list.length === 0) {
+      els.vocabGrid.innerHTML =
+        '<div class="empty-state">No vocabulary words match this combination of CEFR level, theme, and filter. Try switching to <strong>All Levels</strong> or <strong>All Themes</strong>.</div>';
+      return;
+    }
+
+    els.vocabGrid.innerHTML = list
+      .map((item) => {
+        const themeObj = VOCAB_THEME_MAP.get(item.theme);
+        const speakText = item.plural
+          ? item.art + " " + item.word + ". " + item.plural.split(" / ")[0]
+          : item.art + " " + item.word;
+        const pluralHtml = item.plural
+          ? '<span class="vocab-plural-val">' +
+            escapeHtml(item.plural) +
+            (item.pluralNote ? ' <span class="stam-sub">(' + escapeHtml(item.pluralNote) + ")</span>" : "") +
+            "</span>"
+          : '<span class="vocab-plural-val is-uncountable">' +
+            escapeHtml(item.pluralNote || "singular only") +
+            "</span>";
+
+        return (
+          '<article class="vocab-card" data-vocab-speak="' +
+          escapeHtml(speakText) +
+          '" title="Click to hear Dutch pronunciation (and reveal article in quiz mode)">' +
+          '<div class="vocab-card-top">' +
+          '<div class="vocab-word-line">' +
+          '<span class="vocab-art-badge is-' +
+          item.art +
+          '"><span class="art-text">' +
+          item.art +
+          "</span></span>" +
+          '<span class="vocab-word">' +
+          escapeHtml(item.word) +
+          "</span>" +
+          "</div>" +
+          '<span class="pill pill-level">' +
+          escapeHtml(item.level) +
+          "</span>" +
+          "</div>" +
+          '<div class="vocab-en">' +
+          escapeHtml(item.en) +
+          "</div>" +
+          '<div class="vocab-plural-row">' +
+          '<span class="vocab-plural-label">Plural</span>' +
+          pluralHtml +
+          "</div>" +
+          '<div class="vocab-card-meta">' +
+          "<span>" +
+          escapeHtml(themeObj ? themeObj.label + " · " + themeObj.nl : item.theme) +
+          "</span>" +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
   }
 
   // =========================================================================
@@ -1520,6 +1666,52 @@
       const speakEl = e.target.closest("[data-guide-speak]");
       if (speakEl) {
         speakDutch(speakEl.dataset.guideSpeak, speakEl);
+      }
+    });
+
+    // Vocabulary controls
+    els.vocabLevelFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vocab-level]");
+      if (!btn) return;
+      state.vocabLevel = btn.dataset.vocabLevel;
+      els.vocabLevelFilters.querySelectorAll("[data-vocab-level]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderVocab();
+    });
+
+    els.vocabArtFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vocab-art]");
+      if (!btn) return;
+      state.vocabArt = btn.dataset.vocabArt;
+      els.vocabArtFilters.querySelectorAll("[data-vocab-art]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderVocab();
+    });
+
+    els.vocabThemeFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-vocab-theme]");
+      if (!btn) return;
+      state.vocabTheme = btn.dataset.vocabTheme;
+      renderVocabThemes();
+      renderVocab();
+    });
+
+    els.vocabSearchInput.addEventListener("input", () => {
+      state.vocabQuery = els.vocabSearchInput.value;
+      renderVocab();
+    });
+
+    els.vocabQuizArticles.addEventListener("change", () => {
+      state.vocabQuizArticles = els.vocabQuizArticles.checked;
+      renderVocab();
+    });
+
+    els.vocabGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".vocab-card");
+      if (!card) return;
+      if (state.vocabQuizArticles) {
+        card.classList.toggle("is-revealed");
+      }
+      if (card.dataset.vocabSpeak) {
+        speakDutch(card.dataset.vocabSpeak, card);
       }
     });
 

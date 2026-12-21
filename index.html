@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -37,6 +37,9 @@
           </button>
           <button type="button" class="nav-tab" data-view="guide">
             Grammar Guide
+          </button>
+          <button type="button" class="nav-tab" data-view="vocab">
+            Vocabulary
           </button>
           <button type="button" class="nav-tab" data-view="library">
             Saved &amp; Browse
@@ -201,7 +204,7 @@
             <div class="view-toggles">
               <label class="switch-chip" title="Show swapped word order for questions & time-first sentences, where jij drops -t (e.g. jij werkt → werk jij?)">
                 <input type="checkbox" id="toggleInversion" checked />
-                <span>Question form (werk jij?)</span>
+                <span>Question form (jij-inversion)</span>
               </label>
               <label class="switch-chip" title="Color-code stem, endings, auxiliary, and separable prefix">
                 <input type="checkbox" id="toggleHighlight" checked />
@@ -436,7 +439,57 @@
       </section>
 
       <!-- ================================================================
-           VIEW 3: SAVED & BROWSE LIBRARY
+           VIEW 3: VOCABULARY LISTS (CEFR LEVELS & THEMES, DE/HET & PLURALS)
+      ================================================================= -->
+      <section id="view-vocab" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Dutch Vocabulary Lists</h2>
+            <p class="section-subtitle" id="vocabSubtitle">Browse everyday Dutch nouns by CEFR level and theme, with articles (de / het) and plurals.</p>
+          </div>
+          <div class="vocab-top-controls">
+            <label class="switch-chip" title="Hide de/het articles so you can test yourself on each noun">
+              <input type="checkbox" id="vocabQuizArticles" />
+              <span>Hide de/het (quiz me)</span>
+            </label>
+            <input type="text" id="vocabSearchInput" class="library-filter-input" placeholder="Search Dutch or English..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="vocab-tip-banner">
+          <span class="vocab-art-badge is-de">de</span>
+          <span class="vocab-art-badge is-het">het</span>
+          <span><strong>Quick memory tip:</strong> Every Dutch <strong>plural</strong> always uses <strong>de</strong> (even <code>het</code>-words like <code>het huis → de huizen</code>), and every diminutive ending in <code>-je</code> uses <strong>het</strong>. Click any card to hear pronunciation.</span>
+        </div>
+
+        <div class="vocab-filter-group">
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">CEFR Level</span>
+            <div class="vocab-chips" id="vocabLevelFilters">
+              <button type="button" class="filter-chip is-active" data-vocab-level="all">All Levels</button>
+              <button type="button" class="filter-chip" data-vocab-level="A1">A1 · Beginner</button>
+              <button type="button" class="filter-chip" data-vocab-level="A2">A2 · Elementary</button>
+              <button type="button" class="filter-chip" data-vocab-level="B1">B1 · Intermediate</button>
+              <button type="button" class="filter-chip" data-vocab-level="B2">B2 · Upper-Int</button>
+            </div>
+            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article">
+              <button type="button" class="seg-btn is-active" data-vocab-art="all">All</button>
+              <button type="button" class="seg-btn" data-vocab-art="de">de</button>
+              <button type="button" class="seg-btn" data-vocab-art="het">het</button>
+            </div>
+          </div>
+
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">Theme</span>
+            <div class="vocab-chips" id="vocabThemeFilters"></div>
+          </div>
+        </div>
+
+        <div class="vocab-grid" id="vocabGrid"></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 4: SAVED & BROWSE LIBRARY
       ================================================================= -->
       <section id="view-library" class="view-section" hidden>
         <div class="library-header">
@@ -543,9 +596,10 @@
   </div>
 
   <!-- Classic script loading ensures seamless support over both file:// and http:// -->
-  <script src="verbs-data.js?v=2"></script>
-  <script src="conjugator.js?v=2"></script>
-  <script src="learner-extras.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="verbs-data.js?v=3"></script>
+  <script src="conjugator.js?v=3"></script>
+  <script src="learner-extras.js?v=3"></script>
+  <script src="vocab-data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
