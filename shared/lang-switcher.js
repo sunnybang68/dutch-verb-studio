@@ -23,8 +23,26 @@
       path: "german/index.html",
       color: "#14532D",
       dot: "#F59E0B"
+    },
+    {
+      id: "french",
+      code: "FR",
+      name: "French",
+      app: "Conjugue",
+      path: "french/index.html",
+      color: "#5B21B6",
+      dot: "#F43F5E"
+    },
+    {
+      id: "spanish",
+      code: "ES",
+      name: "Spanish",
+      app: "Conjuga",
+      path: "spanish/index.html",
+      color: "#991B1B",
+      dot: "#F59E0B"
     }
-    // Add Spanish, French, etc. right here — every page's topbar updates automatically!
+    // Add any future language right here — every page's topbar updates automatically!
   ];
 
   window.STUDIO_LANGUAGES = LANGUAGES;

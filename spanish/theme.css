@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Conjuga — Spanish Verb Studio Theme Overrides
+   Terracotta crimson & saffron gold accents + el/la article badges
+   ========================================================================== */
+
+:root {
+  --primary: #991B1B;        /* Terracotta crimson */
+  --primary-hover: #7F1D1D;
+  --primary-soft: #FEF2F2;
+  --accent: #D97706;         /* Saffron gold */
+  --accent-soft: #FFFBEB;
+
+  /* Spanish article badge colors */
+  --art-el-bg: #EEF4FF;
+  --art-el-fg: #1D4ED8;
+  --art-el-border: #BFDBFE;
+
+  --art-la-bg: #FDF2F8;
+  --art-la-fg: #BE185D;
+  --art-la-border: #FBCFE8;
+}
+
+[data-theme="dark"] {
+  --primary: #F87171;
+  --primary-hover: #FCA5A5;
+  --primary-soft: rgba(239, 68, 68, 0.16);
+  --accent: #FBBF24;
+  --accent-soft: rgba(251, 191, 36, 0.16);
+
+  --art-el-bg: rgba(59, 130, 246, 0.18);
+  --art-el-fg: #93C5FD;
+  --art-el-border: rgba(59, 130, 246, 0.34);
+
+  --art-la-bg: rgba(236, 72, 153, 0.18);
+  --art-la-fg: #F9A8D4;
+  --art-la-border: rgba(236, 72, 153, 0.34);
+}
+
+.brand-mark {
+  color: #991B1B;
+}
+
+.vocab-art-badge.is-el {
+  background: var(--art-el-bg);
+  color: var(--art-el-fg);
+  border: 1px solid var(--art-el-border);
+}
+
+.vocab-art-badge.is-la {
+  background: var(--art-la-bg);
+  color: var(--art-la-fg);
+  border: 1px solid var(--art-la-border);
+}
+
+.pill-ending {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.pill-boot {
+  background: var(--accent-soft);
+  color: var(--past-color);
+  border: 1px solid var(--past-border);
+}

@@ -1,0 +1,16 @@
+{
+  "name": "Conjuga — Spanish Verb Studio",
+  "short_name": "Conjuga",
+  "description": "Personal Spanish verb conjugation studio with all 8 core tenses & Subjuntivo, ser vs estar & por vs para guide, and CEFR A1-C2 vocabulary.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF9F6",
+  "theme_color": "#991B1B",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

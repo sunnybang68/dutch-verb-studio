@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./shared/style.css?v=7" />
   <script src="./shared/theme.js?v=1"></script>
-  <script src="./shared/lang-switcher.js?v=1" defer></script>
+  <script src="./shared/lang-switcher.js?v=2" defer></script>
   <style>
     .hub-container {
       max-width: 960px;
@@ -139,6 +139,54 @@
 
     [data-theme="dark"] .lang-card.is-german .lang-card-footer {
       color: #34D399;
+    }
+
+    .lang-mark.is-french {
+      background: #5B21B6;
+    }
+
+    .lang-mark.is-french::after {
+      background: #F43F5E;
+    }
+
+    .lang-card.is-french:hover {
+      border-color: #5B21B6;
+    }
+
+    [data-theme="dark"] .lang-card.is-french:hover {
+      border-color: #A78BFA;
+    }
+
+    .lang-card.is-french .lang-card-footer {
+      color: #5B21B6;
+    }
+
+    [data-theme="dark"] .lang-card.is-french .lang-card-footer {
+      color: #A78BFA;
+    }
+
+    .lang-mark.is-spanish {
+      background: #991B1B;
+    }
+
+    .lang-mark.is-spanish::after {
+      background: #F59E0B;
+    }
+
+    .lang-card.is-spanish:hover {
+      border-color: #991B1B;
+    }
+
+    [data-theme="dark"] .lang-card.is-spanish:hover {
+      border-color: #F87171;
+    }
+
+    .lang-card.is-spanish .lang-card-footer {
+      color: #991B1B;
+    }
+
+    [data-theme="dark"] .lang-card.is-spanish .lang-card-footer {
+      color: #F87171;
     }
 
     .lang-code {
@@ -318,6 +366,52 @@
           </div>
         </a>
 
+        <!-- French -->
+        <a href="./french/index.html" class="lang-card is-french">
+          <div>
+            <div class="lang-card-top">
+              <span class="lang-mark is-french" aria-hidden="true">C</span>
+              <span class="lang-code">FR · Français</span>
+            </div>
+            <h2 class="lang-name">French — Conjugue</h2>
+            <p class="lang-native">French Verb &amp; Vocabulary Studio</p>
+            <p class="lang-desc">All 8 tenses &amp; Subjonctif, DR &amp; MRS VANDERTRAMP guide, spelling-change analyzer (-ger/-cer), CEFR le/la/l' vocab, and quick drills.</p>
+            <div class="lang-tags">
+              <span class="lang-tag">8 Tenses &amp; Subj.</span>
+              <span class="lang-tag">avoir / être Guide</span>
+              <span class="lang-tag">le/la/l' Vocab</span>
+              <span class="lang-tag">Quick Drill</span>
+            </div>
+          </div>
+          <div class="lang-card-footer">
+            <span>Open French Studio</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
+        <!-- Spanish -->
+        <a href="./spanish/index.html" class="lang-card is-spanish">
+          <div>
+            <div class="lang-card-top">
+              <span class="lang-mark is-spanish" aria-hidden="true">E</span>
+              <span class="lang-code">ES · Español</span>
+            </div>
+            <h2 class="lang-name">Spanish — Conjuga</h2>
+            <p class="lang-native">Spanish Verb &amp; Vocabulary Studio</p>
+            <p class="lang-desc">All 8 tenses &amp; Subjuntivo, boot &amp; -car/-gar/-zar analyzer, ser/estar &amp; por/para guide, vosotros toggle, CEFR el/la vocab, and drills.</p>
+            <div class="lang-tags">
+              <span class="lang-tag">8 Tenses &amp; Subj.</span>
+              <span class="lang-tag">ser / estar Guide</span>
+              <span class="lang-tag">el/la Vocab</span>
+              <span class="lang-tag">Quick Drill</span>
+            </div>
+          </div>
+          <div class="lang-card-footer">
+            <span>Open Spanish Studio</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+
         <!-- Future Language Slot -->
         <div class="lang-card lang-card-placeholder" aria-hidden="true">
           <div>
@@ -326,10 +420,10 @@
               <span class="lang-code">Coming soon</span>
             </div>
             <h2 class="lang-name">Next Language</h2>
-            <p class="lang-desc" style="margin-top: 8px;">Add a new sibling folder (e.g. <code>spanish/</code>, <code>french/</code>, <code>japanese/</code>) linking <code>../shared/style.css</code> and <code>../shared/theme.js</code>, then add its card here.</p>
+            <p class="lang-desc" style="margin-top: 8px;">Add a new sibling folder (e.g. <code>italian/</code>, <code>portuguese/</code>, <code>japanese/</code>) and register it in <code>shared/lang-switcher.js</code>.</p>
           </div>
           <div class="lang-card-footer" style="color: var(--text-muted);">
-            <span>Ready for language #3</span>
+            <span>Ready for language #5</span>
           </div>
         </div>
       </section>

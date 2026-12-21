@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conjugue — French Verb Studio</title>
+  <meta name="description" content="Personal French verb conjugator with live search suggestions, all 8 essential tenses & Subjonctif, visual grammar guide, and CEFR vocabulary." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="theme.css?v=1" />
+  <script src="../shared/theme.js?v=1"></script>
+  <script src="../shared/lang-switcher.js?v=2" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn" aria-label="Conjugue Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg" />
+              <path d="M20.3 11.6C19.2 10.4 17.8 9.8 16.1 9.8C12.6 9.8 10.3 12.3 10.3 16C10.3 19.7 12.6 22.2 16.1 22.2C17.9 22.2 19.3 21.5 20.4 20.1L22.5 21.9C20.9 23.8 18.8 24.9 16 24.9C10.9 24.9 7.3 21.1 7.3 16C7.3 10.9 10.9 7.1 16 7.1C18.7 7.1 20.9 8.1 22.4 9.9L20.3 11.6Z" fill="#FBF9F6" />
+              <circle cx="24" cy="9" r="2.6" fill="#F43F5E" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Conjugue</span>
+            <span class="brand-sub">French Verb Studio</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="App Views">
+          <button type="button" class="nav-tab is-active" data-view="conjugator">Conjugator</button>
+          <button type="button" class="nav-tab" data-view="guide">Grammar Guide</button>
+          <button type="button" class="nav-tab" data-view="vocab">Vocabulary</button>
+          <button type="button" class="nav-tab" data-view="library">
+            Saved &amp; Browse
+            <span class="nav-badge" id="savedCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="drill">Quick Drill</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="lang-switcher" data-lang-switcher data-current-lang="french" data-root=".."></div>
+          <button type="button" class="icon-pill-btn" id="randomVerbBtn" title="Pick a random verb">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h2v2M4 17l5-5M18 3l-6 6M16 17h2v-2M4 3l14 14" />
+            </svg>
+            <span class="btn-label">Random</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2v2M10 16v2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M2 10h2M16 10h2M4.34 15.66l1.42-1.42M14.24 5.76l1.42-1.42" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- VIEW 1: CONJUGATOR -->
+      <section id="view-conjugator" class="view-section is-active">
+        <div class="search-stage">
+          <div class="search-box-wrap" id="searchBoxWrap">
+            <div class="search-field" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestionsMenu">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="6" />
+                  <path d="M13.5 13.5L17.5 17.5" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="verbSearchInput"
+                class="search-input"
+                placeholder="Type a French verb, form, or English meaning (e.g. parler, etre, pris, irai, speak)..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-autocomplete="list"
+                aria-controls="suggestionsMenu"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+              <kbd class="search-kbd" id="searchKbd" title="Press / to search">/</kbd>
+            </div>
+
+            <div class="suggestions-dropdown" id="suggestionsDropdown" hidden>
+              <div class="suggestions-header" id="suggestionsHeader"></div>
+              <ul class="suggestions-list" id="suggestionsMenu" role="listbox" aria-label="Verb suggestions"></ul>
+              <div class="suggestions-footer">
+                <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+                <span><kbd>↵</kbd> select</span>
+                <span><kbd>esc</kbd> close</span>
+                <span class="suggestions-meta" id="suggestionsMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-chips-bar" id="quickChipsBar" aria-label="Recent and popular verbs"></div>
+        </div>
+
+        <div id="verbStage" class="verb-stage">
+          <article class="verb-hero-card" id="verbHeroCard">
+            <div class="verb-hero-top">
+              <div class="verb-title-block">
+                <div class="verb-headline-row">
+                  <h1 class="verb-headline" id="verbHeadline">—</h1>
+                  <button type="button" class="speak-btn" id="speakVerbBtn" title="Listen in French (fr-FR)" aria-label="Pronounce verb">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 8v4h3.5L11 16V4L6.5 8H3Z" />
+                      <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.5 6.5 0 0 1 0 9.4" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="verb-english" id="verbEnglish">—</p>
+                <div class="verb-badges" id="verbBadges"></div>
+              </div>
+
+              <div class="verb-hero-actions">
+                <div class="aux-switcher" id="auxSwitcher" hidden>
+                  <span class="aux-switcher-label">Auxiliary:</span>
+                  <div class="segmented-sm" role="group" aria-label="Choose auxiliary verb">
+                    <button type="button" class="seg-btn" data-aux="avoir">avoir</button>
+                    <button type="button" class="seg-btn" data-aux="être">être</button>
+                  </div>
+                </div>
+                <div class="hero-btn-group">
+                  <button type="button" class="action-btn" id="saveVerbBtn" aria-pressed="false">
+                    <svg class="star-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                      <path d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.22L10 14.48 5.3 16.95l.9-5.22-3.8-3.7 5.25-.77L10 2.5Z" />
+                    </svg>
+                    <span id="saveVerbText">Save</span>
+                  </button>
+                  <button type="button" class="action-btn" id="copyPartsBtn" title="Copy principal parts">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="7" width="9" height="10" rx="2" />
+                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                    </svg>
+                    <span id="copyPartsText">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="stamtijden-strip" id="stamtijdenStrip"></div>
+            <div class="grammar-notes" id="grammarNotes" hidden></div>
+          </article>
+
+          <div class="learner-meta-grid" id="learnerMetaGrid" hidden>
+            <article class="learner-meta-card" id="prepositionsCard" hidden></article>
+            <article class="learner-meta-card" id="confusablesCard" hidden></article>
+          </div>
+
+          <div class="controls-bar">
+            <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
+              <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
+                All Tenses <span class="tl-count">8</span>
+              </button>
+              <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Past
+              </button>
+              <button type="button" class="tl-pill tl-present" data-group="present" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Present
+              </button>
+              <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Future
+              </button>
+              <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Cond. &amp; Subj.
+              </button>
+            </div>
+
+            <div class="view-toggles">
+              <label class="switch-chip" title="Color-code stem, endings, auxiliary, participle, and reflexive pronoun">
+                <input type="checkbox" id="toggleHighlight" checked />
+                <span>Highlight parts</span>
+              </label>
+              <div class="segmented-sm" role="group" aria-label="Layout mode">
+                <button type="button" class="seg-btn is-active" data-layout="cards">Cards</button>
+                <button type="button" class="seg-btn" data-layout="table">Matrix</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight-legend" id="highlightLegend">
+            <span class="legend-title">Color guide:</span>
+            <span class="legend-item"><span class="seg-demo seg-aux">aux</span> auxiliary</span>
+            <span class="legend-item"><span class="seg-demo seg-stem">stem</span><span class="seg-demo seg-ending">ending</span> finite verb</span>
+            <span class="legend-item"><span class="seg-demo seg-pp">parlé</span> participe passé</span>
+            <span class="legend-item"><span class="seg-demo seg-refl">me</span> reflexive</span>
+            <span class="legend-tip">Tip: Click any conjugated row to hear French pronunciation.</span>
+          </div>
+
+          <div id="tensesContainer" class="tenses-container"></div>
+
+          <section class="word-order-section" id="wordOrderSection">
+            <div class="phase-header">
+              <span class="phase-marker phase-marker-accent"></span>
+              <h2 class="phase-title">In a Real Sentence · Everyday French Structures</h2>
+              <span class="phase-line"></span>
+            </div>
+            <div class="word-order-grid" id="wordOrderGrid"></div>
+          </section>
+
+          <div class="extras-grid" id="extrasGrid">
+            <article class="extra-card" id="extraFormsCard"></article>
+            <article class="extra-card" id="extraExamplesCard"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: INTERACTIVE FRENCH GRAMMAR GUIDE -->
+      <section id="view-guide" class="view-section" hidden>
+        <div class="guide-header">
+          <div>
+            <h2 class="section-title">Friendly French Verb Grammar Guide</h2>
+            <p class="section-subtitle">The 4 core rules that unlock French conjugation — interactive and visual.</p>
+          </div>
+        </div>
+
+        <article class="guide-card guide-card-hero">
+          <div class="guide-card-head">
+            <div>
+              <span class="guide-step-pill">Rule 1 · Groups &amp; Passé Composé</span>
+              <h3 class="guide-card-title">Live French Verb Group &amp; <em>avoir / être</em> Analyzer</h3>
+              <p class="guide-card-desc">Test any French verb to see its group (1st <code>-er</code>, 2nd <code>-ir</code>, or 3rd irregular), spelling-change rule (<code>-ger</code>, <code>-cer</code>, boot accents), auxiliary (<code>avoir</code> vs <code>être</code>), and Passé composé!</p>
+            </div>
+          </div>
+
+          <div class="kof-controls">
+            <div class="kof-input-wrap">
+              <input type="text" id="frInput" class="kof-input" placeholder="Test any French verb (e.g. parler, manger, commencer, finir, aller, se lever)..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="action-btn" id="frUseCurrentBtn">Use current verb</button>
+            </div>
+            <div class="kof-samples" id="frSamples">
+              <span class="quick-chips-label">Try tricky ones:</span>
+              <button type="button" class="quick-chip" data-fr-sample="manger">manger (-ger)</button>
+              <button type="button" class="quick-chip" data-fr-sample="commencer">commencer (-cer)</button>
+              <button type="button" class="quick-chip" data-fr-sample="préférer">préférer (é→è)</button>
+              <button type="button" class="quick-chip" data-fr-sample="finir">finir (2nd group)</button>
+              <button type="button" class="quick-chip" data-fr-sample="aller">aller (être!)</button>
+              <button type="button" class="quick-chip" data-fr-sample="se lever">se lever (refl)</button>
+              <button type="button" class="quick-chip" data-fr-sample="prendre">prendre (3rd)</button>
+            </div>
+          </div>
+
+          <div class="kof-result" id="frResult"></div>
+        </article>
+
+        <div class="guide-grid">
+          <article class="guide-card">
+            <span class="guide-step-pill pill-present-soft">Rule 2 · Passé Composé</span>
+            <h3 class="guide-card-title"><em>avoir</em> vs. <em>être</em> (DR &amp; MRS VANDERTRAMP)</h3>
+            <p class="guide-card-desc">Most verbs take <strong>avoir</strong>. Two families take <strong>être</strong> — and their past participle agrees with the subject (<code>+e</code> feminine, <code>+s</code> plural):</p>
+
+            <div class="rule-blocks">
+              <div class="rule-block">
+                <div class="rule-block-title">1. All Reflexive Verbs (<code>se / s'</code>)</div>
+                <p>Every reflexive verb ALWAYS takes <strong>être</strong>: <code>Elle s'est levée</code>, <code>Nous nous sommes promenés</code>.</p>
+              </div>
+              <div class="rule-block">
+                <div class="rule-block-title">2. The Motion &amp; Life Verbs (VANDERTRAMP)</div>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="devenir">devenir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="revenir">revenir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="monter">monter</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="rester">rester</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="sortir">sortir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="venir">venir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="aller">aller</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="naître">naître</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="descendre">descendre</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="entrer">entrer</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="rentrer">rentrer</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="tomber">tomber</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="retourner">retourner</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="arriver">arriver</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="mourir">mourir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="partir">partir</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="passer">passer</button>
+                </div>
+              </div>
+              <div class="rule-block">
+                <div class="rule-block-title">3. Direct object switches back to <em>avoir</em>!</div>
+                <div class="compare-mini">
+                  <div class="compare-row" data-guide-speak="Je suis sorti avec mes amis.">
+                    <span class="pill pill-zijn">être</span>
+                    <span>Je <strong>suis sorti</strong> avec mes amis. <em>(no direct object)</em></span>
+                  </div>
+                  <div class="compare-row" data-guide-speak="J'ai sorti les poubelles.">
+                    <span class="pill pill-level">avoir</span>
+                    <span>J'<strong>ai sorti</strong> les poubelles. <em>(direct object!)</em></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="guide-card">
+            <span class="guide-step-pill pill-sep-soft">Rule 3 · Past Tenses</span>
+            <h3 class="guide-card-title"><em>Passé composé</em> vs. <em>Imparfait</em></h3>
+            <p class="guide-card-desc">Think of a movie scene: <strong>Imparfait</strong> paints the background &amp; habits; <strong>Passé composé</strong> is the sudden action that happens on stage.</p>
+
+            <div class="sep-compare-table">
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <strong>Passé composé</strong>
+                  <span class="pill pill-present-soft">Action / Event</span>
+                </div>
+                <div class="sep-row"><span>Completed</span><strong>Hier, j'ai mangé tôt.</strong></div>
+                <div class="sep-row"><span>Sequence</span><strong>Je suis entré et j'ai vu Paul.</strong></div>
+                <div class="sep-row"><span>Interruption</span><strong>… quand le téléphone a sonné.</strong></div>
+                <div class="sep-row"><span>Clue words</span><strong>hier, soudain, une fois</strong></div>
+              </div>
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <strong>Imparfait</strong>
+                  <span class="pill pill-past-soft">Background / Habit</span>
+                </div>
+                <div class="sep-row"><span>Habit</span><strong>Enfant, je lisais chaque soir.</strong></div>
+                <div class="sep-row"><span>Scene</span><strong>Il faisait beau et il pleuvait.</strong></div>
+                <div class="sep-row"><span>Ongoing</span><strong>Je dormais quand…</strong></div>
+                <div class="sep-row"><span>Clue words</span><strong>toujours, souvent, avant</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="guide-card guide-card-wide">
+            <span class="guide-step-pill pill-past-soft">Rule 4 · Subjonctif &amp; Negation</span>
+            <h3 class="guide-card-title">When to Use <em>Subjonctif</em> &amp; How French Negation Works</h3>
+            <p class="guide-card-desc"><strong>Subjonctif</strong> isn't a tense — it's a mood triggered after <code>que</code> whenever you express necessity, wishes, emotions, doubt, or certain conjunctions:</p>
+
+            <div class="inversion-grid">
+              <div class="inv-box">
+                <div class="inv-box-title">Top Subjonctif Triggers (click to hear)</div>
+                <div class="inv-examples">
+                  <div class="inv-pair" data-guide-speak="Il faut que tu viennes demain.">
+                    <span>Necessity</span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>Il faut que</strong> tu viennes.</span>
+                  </div>
+                  <div class="inv-pair" data-guide-speak="Je veux que tu saches la vérité.">
+                    <span>Wish</span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>Je veux que</strong> tu saches…</span>
+                  </div>
+                  <div class="inv-pair" data-guide-speak="Je suis content que tu sois là.">
+                    <span>Emotion</span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>Je suis content que</strong> tu sois là.</span>
+                  </div>
+                  <div class="inv-pair" data-guide-speak="Bien qu'il fasse froid, je sors.">
+                    <span>Conjunction</span>
+                    <span class="inv-arrow">→</span>
+                    <span><strong>Bien qu'</strong>il fasse froid…</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="inv-box">
+                <div class="inv-box-title">French Negation Sandwich (<code>ne … pas</code>)</div>
+                <div class="dt-demo">
+                  <div><code>ne … pas</code> → not (<code>Je ne parle pas.</code>)</div>
+                  <div><code>ne … jamais</code> → never (<code>Je ne vais jamais là-bas.</code>)</div>
+                  <div><code>ne … plus</code> → no longer (<code>Il ne pleut plus.</code>)</div>
+                  <div><code>ne … rien</code> → nothing (<code>Je n'ai rien vu.</code>)</div>
+                  <div><code>ne … personne</code> → nobody (<code>Je ne connais personne.</code>)</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VIEW 3: VOCABULARY -->
+      <section id="view-vocab" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">French Vocabulary Lists</h2>
+            <p class="section-subtitle" id="vocabSubtitle">Browse everyday French nouns by CEFR level and theme, with articles (le / la / l') and plurals.</p>
+          </div>
+          <div class="vocab-top-controls">
+            <label class="switch-chip" title="Hide le/la/l' articles so you can test yourself on noun gender">
+              <input type="checkbox" id="vocabQuizArticles" />
+              <span>Hide le/la (quiz me)</span>
+            </label>
+            <input type="text" id="vocabSearchInput" class="library-filter-input" placeholder="Search French or English..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="vocab-tip-banner">
+          <span class="vocab-art-badge is-le">le</span>
+          <span class="vocab-art-badge is-la">la</span>
+          <span class="vocab-art-badge is-elide">l'</span>
+          <span class="vocab-art-badge is-adj">adj</span>
+          <span class="vocab-art-badge is-adv">adv</span>
+          <span><strong>Gender shortcuts:</strong> Endings <code>-tion</code>, <code>-sion</code>, <code>-té</code>, <code>-ure</code>, <code>-ance/-ence</code> are almost always <strong>la</strong>; <code>-age</code>, <code>-ment</code>, <code>-eau</code>, days, months &amp; seasons are <strong>le</strong>. Elided <code>l'</code> cards show <code>(m)</code> or <code>(f)</code> so you still learn the gender!</span>
+        </div>
+
+        <div class="vocab-filter-group">
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">CEFR Level</span>
+            <div class="vocab-chips" id="vocabLevelFilters">
+              <button type="button" class="filter-chip is-active" data-vocab-level="all">All Levels</button>
+              <button type="button" class="filter-chip" data-vocab-level="A1">A1</button>
+              <button type="button" class="filter-chip" data-vocab-level="A2">A2</button>
+              <button type="button" class="filter-chip" data-vocab-level="B1">B1</button>
+              <button type="button" class="filter-chip" data-vocab-level="B2">B2</button>
+              <button type="button" class="filter-chip" data-vocab-level="C1">C1</button>
+              <button type="button" class="filter-chip" data-vocab-level="C2">C2</button>
+            </div>
+            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article or word type">
+              <button type="button" class="seg-btn is-active" data-vocab-art="all">All</button>
+              <button type="button" class="seg-btn" data-vocab-art="le">le (m)</button>
+              <button type="button" class="seg-btn" data-vocab-art="la">la (f)</button>
+              <button type="button" class="seg-btn" data-vocab-art="adj">adj</button>
+              <button type="button" class="seg-btn" data-vocab-art="adv">adv</button>
+            </div>
+          </div>
+
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">Theme</span>
+            <div class="vocab-chips" id="vocabThemeFilters"></div>
+          </div>
+        </div>
+
+        <div class="vocab-grid" id="vocabGrid"></div>
+        <div class="vocab-load-more" id="vocabLoadMore" hidden>
+          <button type="button" class="action-btn" id="vocabLoadMoreBtn">Show more words</button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SAVED & BROWSE LIBRARY -->
+      <section id="view-library" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Saved Verbs &amp; Full Dictionary</h2>
+            <p class="section-subtitle" id="librarySubtitle">Explore all curated French verbs by level, group, auxiliary, or your personal bookmarks.</p>
+          </div>
+          <div class="library-search-wrap">
+            <input type="text" id="libraryFilterInput" class="library-filter-input" placeholder="Filter list..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="library-filters" id="libraryFilters">
+          <button type="button" class="filter-chip is-active" data-filter="saved">★ Saved</button>
+          <button type="button" class="filter-chip" data-filter="all">All Verbs</button>
+          <button type="button" class="filter-chip" data-filter="A1">A1</button>
+          <button type="button" class="filter-chip" data-filter="A2">A2</button>
+          <button type="button" class="filter-chip" data-filter="B1">B1</button>
+          <button type="button" class="filter-chip" data-filter="B2">B2</button>
+          <button type="button" class="filter-chip" data-filter="C1">C1</button>
+          <button type="button" class="filter-chip" data-filter="C2">C2</button>
+          <button type="button" class="filter-chip" data-filter="g1">1st Group (-er)</button>
+          <button type="button" class="filter-chip" data-filter="g2">2nd Group (-ir)</button>
+          <button type="button" class="filter-chip" data-filter="g3">3rd Group / Irregular</button>
+          <button type="button" class="filter-chip" data-filter="refl">Reflexive</button>
+          <button type="button" class="filter-chip" data-filter="etre">Uses être</button>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- VIEW 5: QUICK DRILL -->
+      <section id="view-drill" class="view-section" hidden>
+        <div class="drill-shell">
+          <div class="drill-top">
+            <div>
+              <h2 class="section-title">Quick Conjugation Drill</h2>
+              <p class="section-subtitle">Practice typing French conjugations across Présent, Imparfait, Passé composé, Futur, Conditionnel, and Subjonctif.</p>
+            </div>
+            <div class="drill-stats">
+              <div class="stat-pill">
+                <span class="stat-label">Streak</span>
+                <span class="stat-value" id="drillStreak">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="drillScore">0 / 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="drill-controls">
+            <div class="drill-select-group">
+              <label for="drillPoolSelect">Verb pool</label>
+              <select id="drillPoolSelect">
+                <option value="a1a2">Essential A1–A2</option>
+                <option value="irregular">Irregular (3rd Group)</option>
+                <option value="etre">être &amp; Reflexive Verbs</option>
+                <option value="saved">My Saved Verbs</option>
+                <option value="all">All Verbs</option>
+              </select>
+            </div>
+            <div class="drill-select-group">
+              <label for="drillTenseSelect">Tenses</label>
+              <select id="drillTenseSelect">
+                <option value="core">Core 4 (Présent, Passé composé, Imparfait, Futur)</option>
+                <option value="all8">All 8 Tenses &amp; Moods</option>
+                <option value="pres">Présent only</option>
+                <option value="pc">Passé composé only</option>
+                <option value="imp">Imparfait only</option>
+                <option value="subj">Subjonctif only</option>
+              </select>
+            </div>
+          </div>
+
+          <article class="drill-card" id="drillCard">
+            <div class="drill-card-meta">
+              <span class="drill-tense-badge" id="drillTenseBadge">—</span>
+              <span class="drill-tense-en" id="drillTenseEn">—</span>
+            </div>
+            <div class="drill-verb-prompt">
+              <span class="drill-infinitive" id="drillInfinitive">—</span>
+              <span class="drill-meaning" id="drillMeaning">—</span>
+            </div>
+            <form class="drill-form" id="drillForm">
+              <div class="drill-input-row">
+                <span class="drill-pronoun" id="drillPronoun">je</span>
+                <input type="text" id="drillAnswerInput" class="drill-input" placeholder="Type conjugated form..." autocomplete="off" autocorrect="off" spellcheck="false" />
+                <button type="submit" class="primary-btn" id="drillSubmitBtn">Check</button>
+              </div>
+              <div class="quick-chips-bar" id="drillAccentBar" style="margin-top: 10px; justify-content: flex-start;">
+                <span class="quick-chips-label">Insert:</span>
+                <button type="button" class="quick-chip" data-insert-char="é">é</button>
+                <button type="button" class="quick-chip" data-insert-char="è">è</button>
+                <button type="button" class="quick-chip" data-insert-char="ê">ê</button>
+                <button type="button" class="quick-chip" data-insert-char="à">à</button>
+                <button type="button" class="quick-chip" data-insert-char="ç">ç</button>
+                <button type="button" class="quick-chip" data-insert-char="î">î</button>
+                <button type="button" class="quick-chip" data-insert-char="ô">ô</button>
+                <button type="button" class="quick-chip" data-insert-char="û">û</button>
+                <button type="button" class="quick-chip" data-insert-char="œ">œ</button>
+              </div>
+            </form>
+            <div class="drill-feedback" id="drillFeedback" hidden></div>
+            <div class="drill-card-footer">
+              <button type="button" class="ghost-btn" id="drillHintBtn">Show hint</button>
+              <button type="button" class="ghost-btn" id="drillInspectBtn">Inspect full table</button>
+              <button type="button" class="action-btn" id="drillNextBtn">Next verb →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="verbs-data.js?v=1"></script>
+  <script src="conjugator.js?v=1"></script>
+  <script src="learner-extras.js?v=1"></script>
+  <script src="vocab-data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

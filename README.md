@@ -1,32 +1,34 @@
 # Language Studio
 
-A personal, zero-dependency suite of tailored language learning companions sharing a unified design system and synchronized light/dark mode (`studio_theme_v1`).
+A personal, zero-dependency suite of tailored language learning companions sharing a unified design system, 1-click topbar language switcher (`shared/lang-switcher.js`), and synchronized light/dark mode (`studio_theme_v1`).
 
 ## Included Studios
 
 ### 1. Vervoeg — Dutch Verb Studio (`dutch/`)
-- **Top-Down Autocomplete Search**: Instant matches across Dutch infinitives, conjugated forms (`kwam`, `gekocht`, `opgebeld`), English meanings, and live auto-conjugation for unlisted regular `-en` verbs.
-- **All 8 Dutch Tenses**: `V.V.T.`, `O.V.T.`, `V.T.T.`, `O.T.T.`, `O.T.T.T.`, `V.T.T.T.`, `O.V.T.T.`, `V.V.T.T.`, plus Imperative, Participles, `te` + infinitief, `jij`-inversion hints, and `hebben`/`zijn` switcher.
-- **Visual Grammar Guide**: Live `'t ex-fokschaap` checker, `hebben` vs `zijn`, separable vs inseparable prefixes, and `jij`-inversion / `-dt` rules.
-- **Vocabulary & Practice**: 1,300+ CEFR A1–C2 Dutch words (`de`/`het` quiz mode), Dutch audio (`nl-NL`), Saved library, and Quick Drill.
+- All 8 Dutch tenses (`V.V.T.`, `O.V.T.`, `V.T.T.`, `O.T.T.`, `O.T.T.T.`, `V.T.T.T.`, `O.V.T.T.`, `V.V.T.T.`), live `'t ex-fokschaap` checker, `hebben`/`zijn` switcher, `jij`-inversion hints, 1,300+ CEFR `de`/`het` vocabulary, `nl-NL` audio, and Quick Drill.
 
 ### 2. Konjugier — German Verb Studio (`german/`)
-- **Umlaut-Tolerant Autocomplete Search**: Search by German infinitive (including `ae/oe/ue/ss` or plain vowels like `koennen`, `heissen`), conjugated forms (`sprach`, `fuhr`, `angerufen`, `wusste`), English meanings, or live auto-conjugation for unlisted regular `-en`/`-eln`/`-ern`/`-ieren` verbs.
-- **All 8 German Tenses & Moods**: `Plusquamperfekt`, `Präteritum`, `Perfekt`, `Präsens`, `Futur I`, `Futur II`, `Konjunktiv II` (direct synthetic forms for auxiliaries/modals + `würde` with synthetic hints), and `Konjunktiv II Perfekt`, plus `du`/`ihr`/`Sie` Imperativ, Partizip I & II, `zu` + Infinitiv, and `haben`/`sein` switcher.
-- **German-Specific Helpers**: Case governance badges (`+ Dat`, `+ Akk`, `+ Gen`), Verb + Preposition (+ Case) collocations, confusable pairs (`wissen`/`kennen`/`können`, `bekommen`/`werden`, `liegen`/`legen`), and `Satzbau` word-order patterns (V2, V1 question, Perfekt, `weil`-Nebensatz).
-- **Visual Grammar Guide**: Live `Partizip II` (`ge-` / `-t` / `-en` / `-ieren`) analyzer, `haben` vs `sein`, Trennbare vs Untrennbare Verben, and a 4-case (`Nominativ`, `Akkusativ`, `Dativ`, `Genitiv`) cheat sheet + Dativ verbs.
-- **Vocabulary & Practice**: 450+ CEFR A1–C2 German words with color-coded `der`/`die`/`das` articles + quiz mode, exact plurals, German audio (`de-DE`), Saved library (360+ curated verbs), and Quick Drill with `ä ö ü ß` quick-insert buttons.
+- All 8 German tenses & moods (`Plusquamperfekt`, `Präteritum`, `Perfekt`, `Präsens`, `Futur I`, `Futur II`, `Konjunktiv II`, `Konjunktiv II Perfekt`), 360+ curated verbs with case tags (`+ Dat`/`+ Akk`/`+ Gen`), live `Partizip II` analyzer, 4-case cheat sheet, 455 CEFR `der`/`die`/`das` vocabulary words, `de-DE` audio, and Quick Drill with `ä ö ü ß` keys.
+
+### 3. Conjugue — French Verb Studio (`french/`)
+- All 8 essential French tenses & moods (`Plus-que-parfait`, `Imparfait`, `Passé composé`, `Présent`, `Futur simple`, `Futur proche`, `Conditionnel`, `Subjonctif`), auto-elision (`j'`, `m'`, `t'`, `s'`), `-ger`/`-cer`/boot spelling rules, `DR & MRS VANDERTRAMP` `avoir`/`être` guide, CEFR `le`/`la`/`l'` vocabulary, `fr-FR` audio, and Quick Drill with accent keys.
+
+### 4. Conjuga — Spanish Verb Studio (`spanish/`)
+- All 8 core Spanish tenses & moods (`Pretérito indefinido`, `Imperfecto`, `Pretérito perfecto`, `Presente`, `Futuro simple`, `Futuro próximo`, `Condicional`, `Subjuntivo`), boot stem-changes (`e→ie`, `o→ue`, `e→i`, `u→ue`), `-car`/`-gar`/`-zar` & `-go`/`-zco` rules, `ser`/`estar` & `por`/`para` guide, optional `vosotros` toggle, CEFR `el`/`la` vocabulary, `es-ES` audio, and Quick Drill with accent keys.
 
 ## Structure
 
 ```text
 lang-learning/
-├── index.html          # Language Studio hub / switcher
-├── shared/             # Shared CSS design system & synchronized theme controller
+├── index.html          # Language Studio hub
+├── shared/             # Shared CSS, synchronized theme, and 1-click language switcher
 │   ├── style.css
-│   └── theme.js
+│   ├── theme.js
+│   └── lang-switcher.js
 ├── dutch/              # Vervoeg — Dutch Verb Studio
-└── german/             # Konjugier — German Verb Studio
+├── german/             # Konjugier — German Verb Studio
+├── french/             # Conjugue — French Verb Studio
+└── spanish/            # Conjuga — Spanish Verb Studio
 ```
 
 ## How to Open

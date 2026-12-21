@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Conjugue — French Verb Studio Theme Overrides
+   Parisian royal violet & rose accents + le/la/l' article badges
+   ========================================================================== */
+
+:root {
+  --primary: #5B21B6;        /* Royal violet */
+  --primary-hover: #4C1D95;
+  --primary-soft: #F5F3FF;
+  --accent: #E11D48;         /* Parisian rose */
+  --accent-soft: #FFF1F2;
+
+  /* French article badge colors */
+  --art-le-bg: #EEF4FF;
+  --art-le-fg: #1D4ED8;
+  --art-le-border: #BFDBFE;
+
+  --art-la-bg: #FDF2F8;
+  --art-la-fg: #BE185D;
+  --art-la-border: #FBCFE8;
+
+  --art-elide-bg: #F5F3FF;
+  --art-elide-fg: #6D28D9;
+  --art-elide-border: #DDD6FE;
+}
+
+[data-theme="dark"] {
+  --primary: #A78BFA;
+  --primary-hover: #C4B5FD;
+  --primary-soft: rgba(139, 92, 246, 0.16);
+  --accent: #FB7185;
+  --accent-soft: rgba(244, 63, 94, 0.16);
+
+  --art-le-bg: rgba(59, 130, 246, 0.18);
+  --art-le-fg: #93C5FD;
+  --art-le-border: rgba(59, 130, 246, 0.34);
+
+  --art-la-bg: rgba(236, 72, 153, 0.18);
+  --art-la-fg: #F9A8D4;
+  --art-la-border: rgba(236, 72, 153, 0.34);
+
+  --art-elide-bg: rgba(167, 139, 250, 0.18);
+  --art-elide-fg: #DDD6FE;
+  --art-elide-border: rgba(167, 139, 250, 0.34);
+}
+
+.brand-mark {
+  color: #5B21B6;
+}
+
+.vocab-art-badge.is-le {
+  background: var(--art-le-bg);
+  color: var(--art-le-fg);
+  border: 1px solid var(--art-le-border);
+}
+
+.vocab-art-badge.is-la {
+  background: var(--art-la-bg);
+  color: var(--art-la-fg);
+  border: 1px solid var(--art-la-border);
+}
+
+.vocab-art-badge.is-elide {
+  background: var(--art-elide-bg);
+  color: var(--art-elide-fg);
+  border: 1px solid var(--art-elide-border);
+}
+
+.pill-group {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.pill-agree {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.elide-gender-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.vander-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.vander-pair {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 640px) {
+  .vander-grid {
+    grid-template-columns: 1fr;
+  }
+}
