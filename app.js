@@ -60,6 +60,7 @@
     vocabArt: "all",
     vocabQuery: "",
     vocabQuizArticles: false,
+    vocabPageSize: 120,
     // Drill state
     drill: {
       current: null,
@@ -140,6 +141,8 @@
     vocabArtFilters: document.getElementById("vocabArtFilters"),
     vocabThemeFilters: document.getElementById("vocabThemeFilters"),
     vocabGrid: document.getElementById("vocabGrid"),
+    vocabLoadMore: document.getElementById("vocabLoadMore"),
+    vocabLoadMoreBtn: document.getElementById("vocabLoadMoreBtn"),
 
     librarySubtitle: document.getElementById("librarySubtitle"),
     libraryFilterInput: document.getElementById("libraryFilterInput"),
@@ -1094,8 +1097,8 @@
       '<div class="future-usage-note">' +
       '<div class="future-note-title">Good to know about talking about the future</div>' +
       '<ol class="future-note-list">' +
-      '<li>Usually in Dutch we just use the <strong>present simple (O.T.T.)</strong> in a sentence about the future — e.g. <span class="future-note-ex" data-speak="Volgend jaar spreek jij vloeiend Nederlands." title="Click to listen">Volgend jaar spreek jij vloeiend Nederlands.</span></li>' +
-      '<li>Sometimes we use <strong>gaan</strong>, which is more colloquial than <em>zullen</em> — e.g. <span class="future-note-ex" data-speak="Jij gaat binnen een jaar vloeiend Nederlands spreken." title="Click to listen">Jij gaat binnen een jaar vloeiend Nederlands spreken.</span></li>' +
+      '<li>Usually in Dutch, the <strong>present simple (O.T.T.)</strong> is used in a sentence about the future — e.g. <span class="future-note-ex" data-speak="Volgend jaar spreek jij vloeiend Nederlands." title="Click to listen">Volgend jaar spreek jij vloeiend Nederlands.</span></li>' +
+      '<li>Sometimes <strong>gaan</strong> is used instead, which is more colloquial than <em>zullen</em> — e.g. <span class="future-note-ex" data-speak="Jij gaat binnen een jaar vloeiend Nederlands spreken." title="Click to listen">Jij gaat binnen een jaar vloeiend Nederlands spreken.</span></li>' +
       "</ol>" +
       "</div>";
   }
@@ -1152,10 +1155,23 @@
     const list = VOCAB.filter((item) => {
       if (state.vocabLevel !== "all" && item.level !== state.vocabLevel) return false;
       if (state.vocabTheme !== "all" && item.theme !== state.vocabTheme) return false;
-      if (state.vocabArt !== "all" && item.art !== state.vocabArt) return false;
+      if (state.vocabArt !== "all") {
+        const kind = item.art || item.pos;
+        if (kind !== state.vocabArt) return false;
+      }
       if (q) {
         const hay =
-          (item.art + " " + item.word + " " + (item.plural || "") + " " + item.en).toLowerCase();
+          ((item.art || "") +
+            " " +
+            item.word +
+            " " +
+            (item.plural || "") +
+            " " +
+            (item.infl || "") +
+            " " +
+            (item.comp || "") +
+            " " +
+            item.en).toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -1163,50 +1179,85 @@
 
     const deCount = list.filter((x) => x.art === "de").length;
     const hetCount = list.filter((x) => x.art === "het").length;
+    const adjAdvCount = list.filter((x) => !x.art).length;
     els.vocabSubtitle.textContent =
       "Showing " +
       list.length +
       " of " +
       VOCAB.length +
-      " nouns (" +
+      " words (" +
       deCount +
-      " de-words · " +
+      " de · " +
       hetCount +
-      " het-words).";
+      " het · " +
+      adjAdvCount +
+      " adj/adv).";
 
     els.vocabGrid.classList.toggle("is-quiz-mode", state.vocabQuizArticles);
 
     if (list.length === 0) {
       els.vocabGrid.innerHTML =
         '<div class="empty-state">No vocabulary words match this combination of CEFR level, theme, and filter. Try switching to <strong>All Levels</strong> or <strong>All Themes</strong>.</div>';
+      if (els.vocabLoadMore) els.vocabLoadMore.hidden = true;
       return;
     }
 
-    els.vocabGrid.innerHTML = list
+    const visible = list.slice(0, state.vocabPageSize);
+    const remaining = list.length - visible.length;
+
+    els.vocabGrid.innerHTML = visible
       .map((item) => {
         const themeObj = VOCAB_THEME_MAP.get(item.theme);
-        const speakText = item.plural
-          ? item.art + " " + item.word + ". " + item.plural.split(" / ")[0]
-          : item.art + " " + item.word;
-        const pluralHtml = item.plural
-          ? '<span class="vocab-plural-val">' +
-            escapeHtml(item.plural) +
-            (item.pluralNote ? ' <span class="stam-sub">(' + escapeHtml(item.pluralNote) + ")</span>" : "") +
-            "</span>"
-          : '<span class="vocab-plural-val is-uncountable">' +
-            escapeHtml(item.pluralNote || "singular only") +
+        const isNoun = Boolean(item.art);
+        const badgeKind = isNoun ? item.art : item.pos || "adj";
+        const speakText = isNoun
+          ? item.plural
+            ? item.art + " " + item.word + ". " + item.plural.split(" / ")[0]
+            : item.art + " " + item.word
+          : item.word;
+
+        let bottomLabel = "Plural";
+        let bottomValHtml = "";
+
+        if (isNoun) {
+          bottomValHtml = item.plural
+            ? '<span class="vocab-plural-val">' +
+              escapeHtml(item.plural) +
+              (item.pluralNote ? ' <span class="stam-sub">(' + escapeHtml(item.pluralNote) + ")</span>" : "") +
+              "</span>"
+            : '<span class="vocab-plural-val is-uncountable">' +
+              escapeHtml(item.pluralNote || "singular only") +
+              "</span>";
+        } else if (badgeKind === "adj") {
+          bottomLabel = "Forms";
+          const parts = [];
+          if (item.infl) parts.push(item.infl);
+          if (item.comp) parts.push(item.comp);
+          if (item.sup) parts.push(item.sup);
+          bottomValHtml =
+            '<span class="vocab-plural-val">' +
+            escapeHtml(parts.length ? parts.join(" · ") : item.note || "invariable") +
             "</span>";
+        } else {
+          bottomLabel = "Usage";
+          bottomValHtml =
+            '<span class="vocab-plural-val is-uncountable">' +
+            escapeHtml(item.note || "adverb / connector") +
+            "</span>";
+        }
 
         return (
-          '<article class="vocab-card" data-vocab-speak="' +
+          '<article class="vocab-card" data-has-article="' +
+          (isNoun ? "true" : "false") +
+          '" data-vocab-speak="' +
           escapeHtml(speakText) +
-          '" title="Click to hear Dutch pronunciation (and reveal article in quiz mode)">' +
+          '" title="Click to hear Dutch pronunciation">' +
           '<div class="vocab-card-top">' +
           '<div class="vocab-word-line">' +
           '<span class="vocab-art-badge is-' +
-          item.art +
+          badgeKind +
           '"><span class="art-text">' +
-          item.art +
+          badgeKind +
           "</span></span>" +
           '<span class="vocab-word">' +
           escapeHtml(item.word) +
@@ -1220,8 +1271,10 @@
           escapeHtml(item.en) +
           "</div>" +
           '<div class="vocab-plural-row">' +
-          '<span class="vocab-plural-label">Plural</span>' +
-          pluralHtml +
+          '<span class="vocab-plural-label">' +
+          bottomLabel +
+          "</span>" +
+          bottomValHtml +
           "</div>" +
           '<div class="vocab-card-meta">' +
           "<span>" +
@@ -1232,6 +1285,13 @@
         );
       })
       .join("");
+
+    if (els.vocabLoadMore) {
+      els.vocabLoadMore.hidden = remaining <= 0;
+      if (remaining > 0) {
+        els.vocabLoadMoreBtn.textContent = "Show more words (" + remaining + " remaining)";
+      }
+    }
   }
 
   // =========================================================================
@@ -1264,7 +1324,7 @@
     let list = VERBS.filter((v) => {
       if (f === "saved") return state.saved.includes(v.inf);
       if (f === "all") return true;
-      if (f === "A1" || f === "A2" || f === "B1" || f === "B2") return v.level === f;
+      if (f === "A1" || f === "A2" || f === "B1" || f === "B2" || f === "C1" || f === "C2") return v.level === f;
       if (f === "strong") return v.type === "strong" || v.type === "irregular" || v.type === "mixed" || v.type === "modal";
       if (f === "weak") return v.type === "weak";
       if (f === "sep") return Boolean(v.sep);
@@ -1674,6 +1734,7 @@
       const btn = e.target.closest("[data-vocab-level]");
       if (!btn) return;
       state.vocabLevel = btn.dataset.vocabLevel;
+      state.vocabPageSize = 120;
       els.vocabLevelFilters.querySelectorAll("[data-vocab-level]").forEach((b) => b.classList.toggle("is-active", b === btn));
       renderVocab();
     });
@@ -1682,6 +1743,7 @@
       const btn = e.target.closest("[data-vocab-art]");
       if (!btn) return;
       state.vocabArt = btn.dataset.vocabArt;
+      state.vocabPageSize = 120;
       els.vocabArtFilters.querySelectorAll("[data-vocab-art]").forEach((b) => b.classList.toggle("is-active", b === btn));
       renderVocab();
     });
@@ -1690,12 +1752,19 @@
       const btn = e.target.closest("[data-vocab-theme]");
       if (!btn) return;
       state.vocabTheme = btn.dataset.vocabTheme;
+      state.vocabPageSize = 120;
       renderVocabThemes();
       renderVocab();
     });
 
     els.vocabSearchInput.addEventListener("input", () => {
       state.vocabQuery = els.vocabSearchInput.value;
+      state.vocabPageSize = 120;
+      renderVocab();
+    });
+
+    els.vocabLoadMoreBtn.addEventListener("click", () => {
+      state.vocabPageSize += 180;
       renderVocab();
     });
 

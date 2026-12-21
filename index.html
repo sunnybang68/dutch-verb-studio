@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <div class="app-shell">
@@ -459,6 +459,8 @@
         <div class="vocab-tip-banner">
           <span class="vocab-art-badge is-de">de</span>
           <span class="vocab-art-badge is-het">het</span>
+          <span class="vocab-art-badge is-adj">adj</span>
+          <span class="vocab-art-badge is-adv">adv</span>
           <span><strong>Quick memory tip:</strong> Every Dutch <strong>plural</strong> always uses <strong>de</strong> (even <code>het</code>-words like <code>het huis → de huizen</code>), and every diminutive ending in <code>-je</code> uses <strong>het</strong>. Click any card to hear pronunciation.</span>
         </div>
 
@@ -467,15 +469,19 @@
             <span class="vocab-filter-label">CEFR Level</span>
             <div class="vocab-chips" id="vocabLevelFilters">
               <button type="button" class="filter-chip is-active" data-vocab-level="all">All Levels</button>
-              <button type="button" class="filter-chip" data-vocab-level="A1">A1 · Beginner</button>
-              <button type="button" class="filter-chip" data-vocab-level="A2">A2 · Elementary</button>
-              <button type="button" class="filter-chip" data-vocab-level="B1">B1 · Intermediate</button>
-              <button type="button" class="filter-chip" data-vocab-level="B2">B2 · Upper-Int</button>
+              <button type="button" class="filter-chip" data-vocab-level="A1">A1</button>
+              <button type="button" class="filter-chip" data-vocab-level="A2">A2</button>
+              <button type="button" class="filter-chip" data-vocab-level="B1">B1</button>
+              <button type="button" class="filter-chip" data-vocab-level="B2">B2</button>
+              <button type="button" class="filter-chip" data-vocab-level="C1">C1</button>
+              <button type="button" class="filter-chip" data-vocab-level="C2">C2</button>
             </div>
-            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article">
+            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article or word type">
               <button type="button" class="seg-btn is-active" data-vocab-art="all">All</button>
               <button type="button" class="seg-btn" data-vocab-art="de">de</button>
               <button type="button" class="seg-btn" data-vocab-art="het">het</button>
+              <button type="button" class="seg-btn" data-vocab-art="adj">adj</button>
+              <button type="button" class="seg-btn" data-vocab-art="adv">adv</button>
             </div>
           </div>
 
@@ -486,6 +492,9 @@
         </div>
 
         <div class="vocab-grid" id="vocabGrid"></div>
+        <div class="vocab-load-more" id="vocabLoadMore" hidden>
+          <button type="button" class="action-btn" id="vocabLoadMoreBtn">Show more words</button>
+        </div>
       </section>
 
       <!-- ================================================================
@@ -509,6 +518,8 @@
           <button type="button" class="filter-chip" data-filter="A2">A2</button>
           <button type="button" class="filter-chip" data-filter="B1">B1</button>
           <button type="button" class="filter-chip" data-filter="B2">B2</button>
+          <button type="button" class="filter-chip" data-filter="C1">C1</button>
+          <button type="button" class="filter-chip" data-filter="C2">C2</button>
           <button type="button" class="filter-chip" data-filter="strong">Strong &amp; Irregular</button>
           <button type="button" class="filter-chip" data-filter="weak">Weak (Regular)</button>
           <button type="button" class="filter-chip" data-filter="sep">Separable</button>
@@ -596,10 +607,10 @@
   </div>
 
   <!-- Classic script loading ensures seamless support over both file:// and http:// -->
-  <script src="verbs-data.js?v=3"></script>
-  <script src="conjugator.js?v=3"></script>
-  <script src="learner-extras.js?v=3"></script>
-  <script src="vocab-data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="verbs-data.js?v=4"></script>
+  <script src="conjugator.js?v=4"></script>
+  <script src="learner-extras.js?v=4"></script>
+  <script src="vocab-data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

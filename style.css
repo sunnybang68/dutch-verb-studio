@@ -2436,18 +2436,36 @@ button {
   border: 1px solid var(--past-border);
 }
 
-.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge {
+.vocab-art-badge.is-adj {
+  background: var(--future-bg);
+  color: var(--future-color);
+  border: 1px solid var(--future-border);
+}
+
+.vocab-art-badge.is-adv {
+  background: var(--cond-bg);
+  color: var(--cond-color);
+  border: 1px solid var(--cond-border);
+}
+
+.vocab-grid.is-quiz-mode .vocab-card[data-has-article="true"]:not(.is-revealed):not(:hover) .vocab-art-badge {
   background: var(--bg-subtle);
   color: var(--text-muted);
   border-color: var(--border-strong);
 }
 
-.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge::after {
+.vocab-grid.is-quiz-mode .vocab-card[data-has-article="true"]:not(.is-revealed):not(:hover) .vocab-art-badge::after {
   content: "?";
 }
 
-.vocab-grid.is-quiz-mode .vocab-card:not(.is-revealed):not(:hover) .vocab-art-badge .art-text {
+.vocab-grid.is-quiz-mode .vocab-card[data-has-article="true"]:not(.is-revealed):not(:hover) .vocab-art-badge .art-text {
   display: none;
+}
+
+.vocab-load-more {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
 }
 
 .vocab-word {
