@@ -1,0 +1,154 @@
+/* ==========================================================================
+   Konjugier — German Verb Studio Theme Overrides
+   Black Forest emerald & warm Bauhaus amber accents + der/die/das badges
+   ========================================================================== */
+
+:root {
+  --primary: #14532D;        /* Black Forest emerald */
+  --primary-hover: #0F3F22;
+  --primary-soft: #ECFDF5;
+  --accent: #D97706;         /* Warm amber gold */
+  --accent-soft: #FFFBEB;
+
+  /* German article badge colors (classic blue / rose / green) */
+  --art-der-bg: #EEF4FF;
+  --art-der-fg: #1D4ED8;
+  --art-der-border: #BFDBFE;
+
+  --art-die-bg: #FDF2F8;
+  --art-die-fg: #BE185D;
+  --art-die-border: #FBCFE8;
+
+  --art-das-bg: #ECFDF5;
+  --art-das-fg: #15803D;
+  --art-das-border: #BBF7D0;
+}
+
+[data-theme="dark"] {
+  --primary: #34D399;
+  --primary-hover: #6EE7B7;
+  --primary-soft: rgba(16, 185, 129, 0.16);
+  --accent: #FBBF24;
+  --accent-soft: rgba(251, 191, 36, 0.16);
+
+  --art-der-bg: rgba(59, 130, 246, 0.18);
+  --art-der-fg: #93C5FD;
+  --art-der-border: rgba(59, 130, 246, 0.34);
+
+  --art-die-bg: rgba(236, 72, 153, 0.18);
+  --art-die-fg: #F9A8D4;
+  --art-die-border: rgba(236, 72, 153, 0.34);
+
+  --art-das-bg: rgba(34, 197, 94, 0.18);
+  --art-das-fg: #86EFAC;
+  --art-das-border: rgba(34, 197, 94, 0.34);
+}
+
+.brand-mark {
+  color: #14532D;
+}
+
+/* German article badges (der / die / das) */
+.vocab-art-badge.is-der {
+  background: var(--art-der-bg);
+  color: var(--art-der-fg);
+  border: 1px solid var(--art-der-border);
+}
+
+.vocab-art-badge.is-die {
+  background: var(--art-die-bg);
+  color: var(--art-die-fg);
+  border: 1px solid var(--art-die-border);
+}
+
+.vocab-art-badge.is-das {
+  background: var(--art-das-bg);
+  color: var(--art-das-fg);
+  border: 1px solid var(--art-das-border);
+}
+
+/* Case governance pill (e.g. + Dativ, + Akkusativ) */
+.pill-case {
+  background: var(--accent-soft);
+  color: var(--past-color);
+  border: 1px solid var(--past-border);
+}
+
+.pill-vowel {
+  background: var(--cond-bg);
+  color: var(--cond-color);
+  border: 1px solid var(--cond-border);
+}
+
+/* Case reference table in Grammar Guide */
+.case-table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.case-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  background: var(--surface);
+}
+
+.case-table th,
+.case-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.case-table th {
+  background: var(--bg-subtle);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.case-table tr:last-child td {
+  border-bottom: none;
+}
+
+.case-table .case-name {
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.case-table .case-q {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.case-cell-changed {
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.prep-case-tag {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.konj-alt-hint {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cond-color);
+}

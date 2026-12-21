@@ -1,0 +1,16 @@
+{
+  "name": "Konjugier — German Verb Studio",
+  "short_name": "Konjugier",
+  "description": "Personal German verb conjugation companion with live search suggestions, all 8 tenses & Konjunktiv II, case grammar guide, and CEFR vocabulary.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FBF9F6",
+  "theme_color": "#14532D",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

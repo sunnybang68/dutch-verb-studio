@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konjugier — German Verb Studio</title>
+  <meta name="description" content="Personal German verb conjugator with live top-down search suggestions, all 8 tenses & Konjunktiv II, visual case & grammar guide, and CEFR vocabulary." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="theme.css?v=1" />
+  <script src="../shared/theme.js?v=1"></script>
+  <script src="../shared/lang-switcher.js?v=1" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button type="button" class="brand" id="brandBtn" aria-label="Konjugier Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg" />
+              <path d="M10 9V23H13V17.2L18.8 23H22.8L16 16L22.2 9H18.4L13 14.9V9H10Z" fill="#FBF9F6" />
+              <circle cx="24" cy="9" r="2.6" fill="#F59E0B" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">Konjugier</span>
+            <span class="brand-sub">German Verb Studio</span>
+          </span>
+        </button>
+
+        <nav class="main-nav" aria-label="App Views">
+          <button type="button" class="nav-tab is-active" data-view="conjugator">
+            Conjugator
+          </button>
+          <button type="button" class="nav-tab" data-view="guide">
+            Grammar Guide
+          </button>
+          <button type="button" class="nav-tab" data-view="vocab">
+            Vocabulary
+          </button>
+          <button type="button" class="nav-tab" data-view="library">
+            Saved &amp; Browse
+            <span class="nav-badge" id="savedCountBadge">0</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="drill">
+            Quick Drill
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="lang-switcher" data-lang-switcher data-current-lang="german" data-root=".."></div>
+          <button type="button" class="icon-pill-btn" id="randomVerbBtn" title="Pick a random verb">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 3h2v2M4 17l5-5M18 3l-6 6M16 17h2v-2M4 3l14 14" />
+            </svg>
+            <span class="btn-label">Random</span>
+          </button>
+          <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" />
+              <path d="M10 2v2M10 16v2M4.34 4.34l1.42 1.42M14.24 14.24l1.42 1.42M2 10h2M16 10h2M4.34 15.66l1.42-1.42M14.24 5.76l1.42-1.42" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="container">
+      <!-- ================================================================
+           VIEW 1: CONJUGATOR (Search + Full Tense & Konjunktiv Timeline)
+      ================================================================= -->
+      <section id="view-conjugator" class="view-section is-active">
+        <div class="search-stage">
+          <div class="search-box-wrap" id="searchBoxWrap">
+            <div class="search-field" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestionsMenu">
+              <span class="search-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="6" />
+                  <path d="M13.5 13.5L17.5 17.5" />
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="verbSearchInput"
+                class="search-input"
+                placeholder="Type a German verb, form, or English meaning (e.g. sprechen, fuhr, koennen, arrive)..."
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                aria-autocomplete="list"
+                aria-controls="suggestionsMenu"
+              />
+              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 4l8 8M12 4l-8 8" />
+                </svg>
+              </button>
+              <kbd class="search-kbd" id="searchKbd" title="Press / to search">/</kbd>
+            </div>
+
+            <!-- Top-Down Suggestion Dropdown Menu -->
+            <div class="suggestions-dropdown" id="suggestionsDropdown" hidden>
+              <div class="suggestions-header" id="suggestionsHeader"></div>
+              <ul class="suggestions-list" id="suggestionsMenu" role="listbox" aria-label="Verb suggestions"></ul>
+              <div class="suggestions-footer">
+                <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+                <span><kbd>↵</kbd> select</span>
+                <span><kbd>esc</kbd> close</span>
+                <span class="suggestions-meta" id="suggestionsMeta"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Recent & Starter Verb Chips -->
+          <div class="quick-chips-bar" id="quickChipsBar" aria-label="Recent and popular verbs"></div>
+        </div>
+
+        <!-- Conjugated Verb Stage -->
+        <div id="verbStage" class="verb-stage">
+          <!-- Verb Header Card -->
+          <article class="verb-hero-card" id="verbHeroCard">
+            <div class="verb-hero-top">
+              <div class="verb-title-block">
+                <div class="verb-headline-row">
+                  <h1 class="verb-headline" id="verbHeadline">—</h1>
+                  <button type="button" class="speak-btn" id="speakVerbBtn" title="Listen in German (de-DE)" aria-label="Pronounce verb">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 8v4h3.5L11 16V4L6.5 8H3Z" />
+                      <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.5 6.5 0 0 1 0 9.4" />
+                    </svg>
+                  </button>
+                </div>
+                <p class="verb-english" id="verbEnglish">—</p>
+                <div class="verb-badges" id="verbBadges"></div>
+              </div>
+
+              <div class="verb-hero-actions">
+                <div class="aux-switcher" id="auxSwitcher" hidden>
+                  <span class="aux-switcher-label">Auxiliary:</span>
+                  <div class="segmented-sm" role="group" aria-label="Choose auxiliary verb">
+                    <button type="button" class="seg-btn" data-aux="haben">haben</button>
+                    <button type="button" class="seg-btn" data-aux="sein">sein</button>
+                  </div>
+                </div>
+                <div class="hero-btn-group">
+                  <button type="button" class="action-btn" id="saveVerbBtn" aria-pressed="false">
+                    <svg class="star-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
+                      <path d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.22L10 14.48 5.3 16.95l.9-5.22-3.8-3.7 5.25-.77L10 2.5Z" />
+                    </svg>
+                    <span id="saveVerbText">Save</span>
+                  </button>
+                  <button type="button" class="action-btn" id="copyPartsBtn" title="Copy Stammformen (principal parts)">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="7" width="9" height="10" rx="2" />
+                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                    </svg>
+                    <span id="copyPartsText">Copy</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Principal Parts Strip (Stammformen) -->
+            <div class="stamtijden-strip" id="stamtijdenStrip"></div>
+
+            <!-- Grammar Notes Callout -->
+            <div class="grammar-notes" id="grammarNotes" hidden></div>
+          </article>
+
+          <!-- Fixed Prepositions (+ Case) & Often Confused With Strip -->
+          <div class="learner-meta-grid" id="learnerMetaGrid" hidden>
+            <article class="learner-meta-card" id="prepositionsCard" hidden></article>
+            <article class="learner-meta-card" id="confusablesCard" hidden></article>
+          </div>
+
+          <!-- Timeline Filter Bar & Learner Controls -->
+          <div class="controls-bar">
+            <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
+              <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
+                All Tenses <span class="tl-count">8</span>
+              </button>
+              <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Past
+              </button>
+              <button type="button" class="tl-pill tl-present" data-group="present" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Present
+              </button>
+              <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Future
+              </button>
+              <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Konjunktiv II
+              </button>
+            </div>
+
+            <div class="view-toggles">
+              <label class="switch-chip" title="Show alternative synthetic Konjunktiv II (e.g. käme, ginge, gäbe) alongside würde + Infinitiv">
+                <input type="checkbox" id="toggleKonjAlt" checked />
+                <span>Direct Konj. II hints</span>
+              </label>
+              <label class="switch-chip" title="Color-code stem, endings, auxiliary, separable prefix, and reflexive pronoun">
+                <input type="checkbox" id="toggleHighlight" checked />
+                <span>Highlight parts</span>
+              </label>
+              <div class="segmented-sm" role="group" aria-label="Layout mode">
+                <button type="button" class="seg-btn is-active" data-layout="cards">Cards</button>
+                <button type="button" class="seg-btn" data-layout="table">Matrix</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlight Legend -->
+          <div class="highlight-legend" id="highlightLegend">
+            <span class="legend-title">Color guide:</span>
+            <span class="legend-item"><span class="seg-demo seg-aux">aux</span> auxiliary</span>
+            <span class="legend-item"><span class="seg-demo seg-stem">Stamm</span><span class="seg-demo seg-ending">ending</span> finite verb</span>
+            <span class="legend-item"><span class="seg-demo seg-pp">ge-…</span> Partizip II</span>
+            <span class="legend-item"><span class="seg-demo seg-sep">an</span> separable prefix</span>
+            <span class="legend-item"><span class="seg-demo seg-refl">mich</span> reflexive</span>
+            <span class="legend-tip">Tip: Click any conjugated row to hear German pronunciation.</span>
+          </div>
+
+          <!-- Tenses Grid / Matrix Container -->
+          <div id="tensesContainer" class="tenses-container"></div>
+
+          <!-- Real-Life Sentence Patterns (German Satzbau) -->
+          <section class="word-order-section" id="wordOrderSection">
+            <div class="phase-header">
+              <span class="phase-marker phase-marker-accent"></span>
+              <h2 class="phase-title">In a Real Sentence · German Word Order (Satzbau)</h2>
+              <span class="phase-line"></span>
+            </div>
+            <div class="word-order-grid" id="wordOrderGrid"></div>
+          </section>
+
+          <!-- Imperative, Participles & Context Examples -->
+          <div class="extras-grid" id="extrasGrid">
+            <article class="extra-card" id="extraFormsCard"></article>
+            <article class="extra-card" id="extraExamplesCard"></article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: INTERACTIVE VISUAL GERMAN GRAMMAR GUIDE
+      ================================================================= -->
+      <section id="view-guide" class="view-section" hidden>
+        <div class="guide-header">
+          <div>
+            <h2 class="section-title">Friendly German Verb &amp; Case Grammar Guide</h2>
+            <p class="section-subtitle">The 4 core mechanics that unlock German verbs and sentence building — interactive and visual.</p>
+          </div>
+        </div>
+
+        <!-- 1. Interactive Live Partizip II Analyzer -->
+        <article class="guide-card guide-card-hero">
+          <div class="guide-card-head">
+            <div>
+              <span class="guide-step-pill">Rule 1 · Perfekt &amp; Partizip II</span>
+              <h3 class="guide-card-title">Live <em>Partizip II</em> (<code>ge-</code> / <code>-t</code> / <code>-en</code>) Analyzer</h3>
+              <p class="guide-card-desc">Unsure where <strong>ge-</strong> goes — or whether it disappears completely? Test any German verb to see its prefix rule (separable, inseparable, or <code>-ieren</code>), ending (<code>-t</code>, <code>-et</code>, or strong <code>-en</code>), and auxiliary (<code>haben</code> vs <code>sein</code>).</p>
+            </div>
+          </div>
+
+          <div class="kof-controls">
+            <div class="kof-input-wrap">
+              <input type="text" id="ppInput" class="kof-input" placeholder="Test any German verb (e.g. arbeiten, studieren, aufmachen, bezahlen, sprechen)..." autocomplete="off" spellcheck="false" />
+              <button type="button" class="action-btn" id="ppUseCurrentBtn">Use current verb</button>
+            </div>
+            <div class="kof-samples" id="ppSamples">
+              <span class="quick-chips-label">Try tricky ones:</span>
+              <button type="button" class="quick-chip" data-pp-sample="arbeiten">arbeiten (-et)</button>
+              <button type="button" class="quick-chip" data-pp-sample="studieren">studieren (-ieren!)</button>
+              <button type="button" class="quick-chip" data-pp-sample="bezahlen">bezahlen (be-)</button>
+              <button type="button" class="quick-chip" data-pp-sample="aufmachen">aufmachen (sep)</button>
+              <button type="button" class="quick-chip" data-pp-sample="vorbereiten">vorbereiten (vor+be!)</button>
+              <button type="button" class="quick-chip" data-pp-sample="sprechen">sprechen (strong)</button>
+              <button type="button" class="quick-chip" data-pp-sample="fahren">fahren (sein)</button>
+              <button type="button" class="quick-chip" data-pp-sample="bringen">bringen (mixed)</button>
+            </div>
+          </div>
+
+          <div class="kof-result" id="ppResult"></div>
+        </article>
+
+        <!-- 2–4: Grid of Visual Rules -->
+        <div class="guide-grid">
+          <!-- Rule 2: haben vs sein -->
+          <article class="guide-card">
+            <span class="guide-step-pill pill-present-soft">Rule 2 · Perfekt Auxiliary</span>
+            <h3 class="guide-card-title">When to use <em>haben</em> vs <em>sein</em></h3>
+            <p class="guide-card-desc">Most verbs (and ALL reflexive verbs) take <strong>haben</strong>. Switch to <strong>sein</strong> in three clear cases:</p>
+
+            <div class="rule-blocks">
+              <div class="rule-block">
+                <div class="rule-block-title">1. Movement from A → B (Ortswechsel)</div>
+                <p>Going, travelling, or moving from one place to another:</p>
+                <div class="compare-mini">
+                  <div class="compare-row" data-guide-speak="Ich bin nach München gefahren.">
+                    <span class="pill pill-zijn">sein</span>
+                    <span>Ich <strong>bin</strong> nach München gefahren. <em>(going A → B)</em></span>
+                  </div>
+                  <div class="compare-row" data-guide-speak="Ich habe das Auto gefahren.">
+                    <span class="pill pill-level">haben</span>
+                    <span>Ich <strong>habe</strong> das Auto gefahren. <em>(direct object!)</em></span>
+                  </div>
+                </div>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gehen">gehen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="kommen">kommen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="fahren">fahren</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="fliegen">fliegen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="reisen">reisen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="laufen">laufen</button>
+                </div>
+              </div>
+
+              <div class="rule-block">
+                <div class="rule-block-title">2. Change of state (Zustandswechsel)</div>
+                <p>Waking up, falling asleep, growing, or transforming:</p>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="aufwachen">aufwachen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="einschlafen">einschlafen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="wachsen">wachsen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="werden">werden</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="sterben">sterben</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="aufstehen">aufstehen</button>
+                </div>
+              </div>
+
+              <div class="rule-block">
+                <div class="rule-block-title">3. Always <em>sein</em> (memorize these!)</div>
+                <div class="guide-verb-pills">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="sein">sein</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="bleiben">bleiben</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="passieren">passieren</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="geschehen">geschehen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gelingen">gelingen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="begegnen">begegnen</button>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Rule 3: Trennbare vs Untrennbare Verben -->
+          <article class="guide-card">
+            <span class="guide-step-pill pill-sep-soft">Rule 3 · Prefix Verbs</span>
+            <h3 class="guide-card-title">Trennbare vs. Untrennbare Verben</h3>
+            <p class="guide-card-desc">Listen to the stress: <strong>stressed</strong> prefixes split off (<code>ÁN·rufen</code>); <strong>unstressed</strong> prefixes never split and take <strong>no <code>ge-</code></strong> (<code>be·ZÁH·len</code>).</p>
+
+            <div class="sep-compare-table">
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="anrufen">an·rufen</button>
+                  <span class="pill pill-sep">Trennbar</span>
+                </div>
+                <div class="sep-row"><span>Präsens</span><strong>Ich rufe dich <span class="hl-tag-sep">an</span>.</strong></div>
+                <div class="sep-row"><span>Präteritum</span><strong>Ich rief dich <span class="hl-tag-sep">an</span>.</strong></div>
+                <div class="sep-row"><span>Partizip II</span><strong><span class="hl-tag-sep">an</span><span class="hl-tag-pp">ge</span>rufen</strong></div>
+                <div class="sep-row"><span>zu + Inf.</span><strong><span class="hl-tag-sep">an</span>zurufen</strong></div>
+                <div class="sep-row"><span>weil...</span><strong>… weil ich dich <span class="hl-tag-sep">an</span>rufe.</strong></div>
+              </div>
+              <div class="sep-col">
+                <div class="sep-col-head">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="bezahlen">be·zahlen</button>
+                  <span class="pill pill-level">Untrennbar</span>
+                </div>
+                <div class="sep-row"><span>Präsens</span><strong>Ich bezahle jetzt.</strong></div>
+                <div class="sep-row"><span>Präteritum</span><strong>Ich bezahlte jetzt.</strong></div>
+                <div class="sep-row"><span>Partizip II</span><strong>bezahlt <em>(no ge-!)</em></strong></div>
+                <div class="sep-row"><span>zu + Inf.</span><strong>zu bezahlen</strong></div>
+                <div class="sep-row"><span>weil...</span><strong>… weil ich bezahle.</strong></div>
+              </div>
+            </div>
+
+            <div class="prefix-cheat-row">
+              <div><strong>Never split (no <code>ge-</code>):</strong> <code>be-</code>, <code>emp-</code>, <code>ent-</code>, <code>er-</code>, <code>ge-</code>, <code>miss-</code>, <code>ver-</code>, <code>zer-</code></div>
+              <div><strong>Always split:</strong> <code>ab-</code>, <code>an-</code>, <code>auf-</code>, <code>aus-</code>, <code>bei-</code>, <code>ein-</code>, <code>mit-</code>, <code>nach-</code>, <code>vor-</code>, <code>zu-</code>, <code>zurück-</code></div>
+              <div><strong>Dual (depends on stress):</strong> <code>durch-</code>, <code>über-</code>, <code>um-</code>, <code>unter-</code>, <code>wieder-</code></div>
+            </div>
+          </article>
+
+          <!-- Rule 4: The 4 German Cases & Dativ Verbs -->
+          <article class="guide-card guide-card-wide">
+            <span class="guide-step-pill pill-past-soft">Rule 4 · The 4 German Cases (Kasus)</span>
+            <h3 class="guide-card-title">Nominativ · Akkusativ · Dativ · Genitiv — Quick Visual Cheat Sheet</h3>
+            <p class="guide-card-desc">Articles change based on the noun's role in the sentence. Notice the biggest shortcut: in <strong>Akkusativ</strong>, ONLY masculine (<code>der → den</code>, <code>ein → einen</code>) changes!</p>
+
+            <div class="case-table-wrap">
+              <table class="case-table">
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th>Role</th>
+                    <th>Masculine (<span class="vocab-art-badge is-der">der</span>)</th>
+                    <th>Feminine (<span class="vocab-art-badge is-die">die</span>)</th>
+                    <th>Neuter (<span class="vocab-art-badge is-das">das</span>)</th>
+                    <th>Plural (die)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="case-name">Nominativ<span class="case-q">wer / was?</span></td>
+                    <td>Subject</td>
+                    <td>der / ein</td>
+                    <td>die / eine</td>
+                    <td>das / ein</td>
+                    <td>die / —</td>
+                  </tr>
+                  <tr>
+                    <td class="case-name">Akkusativ<span class="case-q">wen / was?</span></td>
+                    <td>Direct object</td>
+                    <td class="case-cell-changed">den / einen</td>
+                    <td>die / eine</td>
+                    <td>das / ein</td>
+                    <td>die / —</td>
+                  </tr>
+                  <tr>
+                    <td class="case-name">Dativ<span class="case-q">wem?</span></td>
+                    <td>Indirect object</td>
+                    <td class="case-cell-changed">dem / einem</td>
+                    <td class="case-cell-changed">der / einer</td>
+                    <td class="case-cell-changed">dem / einem</td>
+                    <td class="case-cell-changed">den (+ -n)</td>
+                  </tr>
+                  <tr>
+                    <td class="case-name">Genitiv<span class="case-q">wessen?</span></td>
+                    <td>Possession</td>
+                    <td class="case-cell-changed">des (+ -s/-es)</td>
+                    <td class="case-cell-changed">der / einer</td>
+                    <td class="case-cell-changed">des (+ -s/-es)</td>
+                    <td class="case-cell-changed">der</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="inversion-grid" style="margin-top: 14px;">
+              <div class="inv-box">
+                <div class="inv-box-title">Prepositions by Case</div>
+                <div class="dt-demo">
+                  <div><strong>Always Akkusativ:</strong> <code>durch</code>, <code>für</code>, <code>gegen</code>, <code>ohne</code>, <code>um</code></div>
+                  <div><strong>Always Dativ:</strong> <code>aus</code>, <code>außer</code>, <code>bei</code>, <code>mit</code>, <code>nach</code>, <code>seit</code>, <code>von</code>, <code>zu</code></div>
+                  <div><strong>Two-Way (Wechsel):</strong> <code>an, auf, hinter, in, neben, über, unter, vor, zwischen</code> — <em>wo?</em> (location) = <strong>Dativ</strong> · <em>wohin?</em> (direction) = <strong>Akkusativ</strong></div>
+                </div>
+              </div>
+
+              <div class="inv-box">
+                <div class="inv-box-title">Must-Know Dativ Verbs (Click to inspect!)</div>
+                <p class="inv-note">These verbs ALWAYS put their person/object in <strong>Dativ</strong> (<code>mir, dir, ihm, ihr, uns, euch, ihnen</code>) — never Akkusativ:</p>
+                <div class="guide-verb-pills" style="margin-top: 8px;">
+                  <button type="button" class="guide-verb-pill" data-jump-verb="helfen">helfen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="danken">danken</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gefallen">gefallen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gehören">gehören</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="glauben">glauben</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="folgen">folgen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="schmecken">schmecken</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="passen">passen</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="antworten">antworten</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="gratulieren">gratulieren</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="zuhören">zuhören</button>
+                  <button type="button" class="guide-verb-pill" data-jump-verb="vertrauen">vertrauen</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: VOCABULARY LISTS (CEFR LEVELS & THEMES, DER/DIE/DAS & PLURALS)
+      ================================================================= -->
+      <section id="view-vocab" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">German Vocabulary Lists</h2>
+            <p class="section-subtitle" id="vocabSubtitle">Browse everyday German nouns by CEFR level and theme, with articles (der / die / das) and exact plurals.</p>
+          </div>
+          <div class="vocab-top-controls">
+            <label class="switch-chip" title="Hide der/die/das articles so you can test yourself on each noun">
+              <input type="checkbox" id="vocabQuizArticles" />
+              <span>Hide der/die/das (quiz me)</span>
+            </label>
+            <input type="text" id="vocabSearchInput" class="library-filter-input" placeholder="Search German or English..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="vocab-tip-banner">
+          <span class="vocab-art-badge is-der">der</span>
+          <span class="vocab-art-badge is-die">die</span>
+          <span class="vocab-art-badge is-das">das</span>
+          <span class="vocab-art-badge is-adj">adj</span>
+          <span class="vocab-art-badge is-adv">adv</span>
+          <span><strong>Gender shortcuts:</strong> Nouns ending in <code>-ung</code>, <code>-heit</code>, <code>-keit</code>, <code>-schaft</code>, <code>-tät</code> are always <strong>die</strong>; diminutives in <code>-chen</code> / <code>-lein</code> are always <strong>das</strong>; days, months &amp; seasons are <strong>der</strong>; every plural uses <strong>die</strong>. Click any card to listen.</span>
+        </div>
+
+        <div class="vocab-filter-group">
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">CEFR Level</span>
+            <div class="vocab-chips" id="vocabLevelFilters">
+              <button type="button" class="filter-chip is-active" data-vocab-level="all">All Levels</button>
+              <button type="button" class="filter-chip" data-vocab-level="A1">A1</button>
+              <button type="button" class="filter-chip" data-vocab-level="A2">A2</button>
+              <button type="button" class="filter-chip" data-vocab-level="B1">B1</button>
+              <button type="button" class="filter-chip" data-vocab-level="B2">B2</button>
+              <button type="button" class="filter-chip" data-vocab-level="C1">C1</button>
+              <button type="button" class="filter-chip" data-vocab-level="C2">C2</button>
+            </div>
+            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article or word type">
+              <button type="button" class="seg-btn is-active" data-vocab-art="all">All</button>
+              <button type="button" class="seg-btn" data-vocab-art="der">der</button>
+              <button type="button" class="seg-btn" data-vocab-art="die">die</button>
+              <button type="button" class="seg-btn" data-vocab-art="das">das</button>
+              <button type="button" class="seg-btn" data-vocab-art="adj">adj</button>
+              <button type="button" class="seg-btn" data-vocab-art="adv">adv</button>
+            </div>
+          </div>
+
+          <div class="vocab-filter-row">
+            <span class="vocab-filter-label">Theme</span>
+            <div class="vocab-chips" id="vocabThemeFilters"></div>
+          </div>
+        </div>
+
+        <div class="vocab-grid" id="vocabGrid"></div>
+        <div class="vocab-load-more" id="vocabLoadMore" hidden>
+          <button type="button" class="action-btn" id="vocabLoadMoreBtn">Show more words</button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 4: SAVED & BROWSE LIBRARY
+      ================================================================= -->
+      <section id="view-library" class="view-section" hidden>
+        <div class="library-header">
+          <div>
+            <h2 class="section-title">Saved Verbs &amp; Full Dictionary</h2>
+            <p class="section-subtitle" id="librarySubtitle">Explore all curated German verbs by level, type, case governance, or your personal bookmarks.</p>
+          </div>
+          <div class="library-search-wrap">
+            <input type="text" id="libraryFilterInput" class="library-filter-input" placeholder="Filter list..." autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="library-filters" id="libraryFilters">
+          <button type="button" class="filter-chip is-active" data-filter="saved">★ Saved</button>
+          <button type="button" class="filter-chip" data-filter="all">All Verbs</button>
+          <button type="button" class="filter-chip" data-filter="A1">A1</button>
+          <button type="button" class="filter-chip" data-filter="A2">A2</button>
+          <button type="button" class="filter-chip" data-filter="B1">B1</button>
+          <button type="button" class="filter-chip" data-filter="B2">B2</button>
+          <button type="button" class="filter-chip" data-filter="C1">C1</button>
+          <button type="button" class="filter-chip" data-filter="C2">C2</button>
+          <button type="button" class="filter-chip" data-filter="strong">Strong &amp; Irregular</button>
+          <button type="button" class="filter-chip" data-filter="weak">Weak (Regular)</button>
+          <button type="button" class="filter-chip" data-filter="sep">Separable</button>
+          <button type="button" class="filter-chip" data-filter="refl">Reflexive</button>
+          <button type="button" class="filter-chip" data-filter="sein">Uses sein</button>
+          <button type="button" class="filter-chip" data-filter="dat">Takes Dativ</button>
+        </div>
+
+        <div class="library-grid" id="libraryGrid"></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 5: QUICK DRILL (Interactive Practice)
+      ================================================================= -->
+      <section id="view-drill" class="view-section" hidden>
+        <div class="drill-shell">
+          <div class="drill-top">
+            <div>
+              <h2 class="section-title">Quick Conjugation Drill</h2>
+              <p class="section-subtitle">Practice typing German conjugations across Präsens, Präteritum, Perfekt, Futur, and Konjunktiv II.</p>
+            </div>
+            <div class="drill-stats">
+              <div class="stat-pill">
+                <span class="stat-label">Streak</span>
+                <span class="stat-value" id="drillStreak">0</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="drillScore">0 / 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="drill-controls">
+            <div class="drill-select-group">
+              <label for="drillPoolSelect">Verb pool</label>
+              <select id="drillPoolSelect">
+                <option value="a1a2">Essential A1–A2</option>
+                <option value="strong">Strong &amp; Irregular</option>
+                <option value="sep">Separable Verbs</option>
+                <option value="dat">Dativ Verbs</option>
+                <option value="saved">My Saved Verbs</option>
+                <option value="all">All Verbs</option>
+              </select>
+            </div>
+            <div class="drill-select-group">
+              <label for="drillTenseSelect">Tenses</label>
+              <select id="drillTenseSelect">
+                <option value="core">Core 4 (Präsens, Präteritum, Perfekt, Konj. II)</option>
+                <option value="all8">All 8 Tenses &amp; Konjunktiv</option>
+                <option value="praes">Präsens (Present) only</option>
+                <option value="praet">Präteritum (Simple Past) only</option>
+                <option value="perf">Perfekt (Present Perfect) only</option>
+                <option value="konj2">Konjunktiv II only</option>
+              </select>
+            </div>
+          </div>
+
+          <article class="drill-card" id="drillCard">
+            <div class="drill-card-meta">
+              <span class="drill-tense-badge" id="drillTenseBadge">—</span>
+              <span class="drill-tense-en" id="drillTenseEn">—</span>
+            </div>
+            <div class="drill-verb-prompt">
+              <span class="drill-infinitive" id="drillInfinitive">—</span>
+              <span class="drill-meaning" id="drillMeaning">—</span>
+            </div>
+            <form class="drill-form" id="drillForm">
+              <div class="drill-input-row">
+                <span class="drill-pronoun" id="drillPronoun">ich</span>
+                <input type="text" id="drillAnswerInput" class="drill-input" placeholder="Type conjugated form..." autocomplete="off" autocorrect="off" spellcheck="false" />
+                <button type="submit" class="primary-btn" id="drillSubmitBtn">Check</button>
+              </div>
+              <div class="quick-chips-bar" id="drillUmlautBar" style="margin-top: 10px; justify-content: flex-start;">
+                <span class="quick-chips-label">Insert:</span>
+                <button type="button" class="quick-chip" data-insert-char="ä">ä</button>
+                <button type="button" class="quick-chip" data-insert-char="ö">ö</button>
+                <button type="button" class="quick-chip" data-insert-char="ü">ü</button>
+                <button type="button" class="quick-chip" data-insert-char="ß">ß</button>
+              </div>
+            </form>
+            <div class="drill-feedback" id="drillFeedback" hidden></div>
+            <div class="drill-card-footer">
+              <button type="button" class="ghost-btn" id="drillHintBtn">Show hint</button>
+              <button type="button" class="ghost-btn" id="drillInspectBtn">Inspect full table</button>
+              <button type="button" class="action-btn" id="drillNextBtn">Next verb →</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <!-- Classic script loading ensures seamless support over both file:// and http:// -->
+  <script src="verbs-data.js?v=1"></script>
+  <script src="conjugator.js?v=1"></script>
+  <script src="learner-extras.js?v=1"></script>
+  <script src="vocab-data.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

@@ -3,60 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vervoeg — Dutch Verb Conjugator</title>
-  <meta name="description" content="Personal Dutch verb conjugator with live top-down search suggestions and all 8 tenses from past to future." />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="manifest" href="manifest.json" />
+  <title>Language Studio — Personal Language Companions</title>
+  <meta name="description" content="Personal suite of tailored, zero-dependency language learning studios." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='16' fill='%231E3A8A'/%3E%3Ccircle cx='32' cy='32' r='16' stroke='%23FBF9F6' stroke-width='4'/%3E%3Cpath d='M16 32h32M32 16a24 24 0 0 1 0 32M32 16a24 24 0 0 0 0 32' stroke='%23FBF9F6' stroke-width='3.5'/%3E%3Ccircle cx='48' cy='18' r='5' fill='%23F26419'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="./shared/style.css?v=7" />
+  <script src="./shared/theme.js?v=1"></script>
+  <script src="./shared/lang-switcher.js?v=1" defer></script>
+  <style>
+    .hub-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    .hub-hero {
+      margin-bottom: 36px;
+    }
+
+    .hub-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 14px;
+    }
+
+    .hub-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin: 0 0 12px;
+      color: var(--text);
+    }
+
+    .hub-subtitle {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin: 0;
+    }
+
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .lang-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .lang-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+    }
+
+    .lang-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lang-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FBF9F6;
+      background: #1E3A8A;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .lang-mark::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F26419;
+    }
+
+    .lang-mark.is-german {
+      background: #14532D;
+    }
+
+    .lang-mark.is-german::after {
+      background: #F59E0B;
+    }
+
+    .lang-card.is-german:hover {
+      border-color: #14532D;
+    }
+
+    [data-theme="dark"] .lang-card.is-german:hover {
+      border-color: #34D399;
+    }
+
+    .lang-card.is-german .lang-card-footer {
+      color: #14532D;
+    }
+
+    [data-theme="dark"] .lang-card.is-german .lang-card-footer {
+      color: #34D399;
+    }
+
+    .lang-code {
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .lang-name {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin: 14px 0 2px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .lang-native {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+
+    .lang-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .lang-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .lang-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .lang-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .lang-card-placeholder {
+      border-style: dashed;
+      background: transparent;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .lang-card-placeholder:hover {
+      transform: none;
+      border-color: var(--border-strong);
+      box-shadow: none;
+    }
+
+    .placeholder-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="topbar-inner">
-        <button type="button" class="brand" id="brandBtn" aria-label="Vervoeg Home">
+        <div class="brand">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <rect width="32" height="32" rx="8" fill="currentColor" class="brand-bg" />
-              <path d="M9 9.5L15.1 23H16.9L23 9.5H19.9L16 18.8L12.1 9.5H9Z" fill="#FBF9F6" />
+              <circle cx="16" cy="16" r="8" stroke="#FBF9F6" stroke-width="2" />
+              <path d="M8 16h16M16 8a12 12 0 0 1 0 16M16 8a12 12 0 0 0 0 16" stroke="#FBF9F6" stroke-width="1.8" />
               <circle cx="24" cy="9" r="2.6" fill="#F26419" />
             </svg>
           </span>
           <span class="brand-text">
-            <span class="brand-name">Vervoeg</span>
-            <span class="brand-sub">Dutch Verb Studio</span>
+            <span class="brand-name">Language Studio</span>
+            <span class="brand-sub">Personal Language Suite</span>
           </span>
-        </button>
-
-        <nav class="main-nav" aria-label="App Views">
-          <button type="button" class="nav-tab is-active" data-view="conjugator">
-            Conjugator
-          </button>
-          <button type="button" class="nav-tab" data-view="guide">
-            Grammar Guide
-          </button>
-          <button type="button" class="nav-tab" data-view="vocab">
-            Vocabulary
-          </button>
-          <button type="button" class="nav-tab" data-view="library">
-            Saved &amp; Browse
-            <span class="nav-badge" id="savedCountBadge">0</span>
-          </button>
-          <button type="button" class="nav-tab" data-view="drill">
-            Quick Drill
-          </button>
-        </nav>
+        </div>
 
         <div class="topbar-actions">
-          <button type="button" class="icon-pill-btn" id="randomVerbBtn" title="Pick a random verb (R)">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16 3h2v2M4 17l5-5M18 3l-6 6M16 17h2v-2M4 3l14 14" />
-            </svg>
-            <span class="btn-label">Random</span>
-          </button>
+          <div class="lang-switcher" data-lang-switcher data-current-lang="hub" data-root="."></div>
           <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
             <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="10" cy="10" r="3.5" />
@@ -70,547 +264,85 @@
       </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="container">
-      <!-- ================================================================
-           VIEW 1: CONJUGATOR (Search + Full Tense Timeline)
-      ================================================================= -->
-      <section id="view-conjugator" class="view-section is-active">
-        <!-- Hero Search Area with Top-Down Autocomplete Menu -->
-        <div class="search-stage">
-          <div class="search-box-wrap" id="searchBoxWrap">
-            <div class="search-field" role="combobox" aria-expanded="false" aria-haspopup="listbox" aria-owns="suggestionsMenu">
-              <span class="search-icon" aria-hidden="true">
-                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="9" cy="9" r="6" />
-                  <path d="M13.5 13.5L17.5 17.5" />
-                </svg>
-              </span>
-              <input
-                type="text"
-                id="verbSearchInput"
-                class="search-input"
-                placeholder="Type a Dutch verb, form, or English meaning (e.g. spreken, kwam, arrive)..."
-                autocomplete="off"
-                autocorrect="off"
-                autocapitalize="off"
-                spellcheck="false"
-                aria-autocomplete="list"
-                aria-controls="suggestionsMenu"
-              />
-              <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M4 4l8 8M12 4l-8 8" />
-                </svg>
-              </button>
-              <kbd class="search-kbd" id="searchKbd" title="Press / to search">/</kbd>
-            </div>
-
-            <!-- Top-Down Suggestion Dropdown Menu -->
-            <div class="suggestions-dropdown" id="suggestionsDropdown" hidden>
-              <div class="suggestions-header" id="suggestionsHeader"></div>
-              <ul class="suggestions-list" id="suggestionsMenu" role="listbox" aria-label="Verb suggestions"></ul>
-              <div class="suggestions-footer">
-                <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
-                <span><kbd>↵</kbd> select</span>
-                <span><kbd>esc</kbd> close</span>
-                <span class="suggestions-meta" id="suggestionsMeta"></span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Recent & Starter Verb Chips -->
-          <div class="quick-chips-bar" id="quickChipsBar" aria-label="Recent and popular verbs"></div>
-        </div>
-
-        <!-- Conjugated Verb Stage -->
-        <div id="verbStage" class="verb-stage">
-          <!-- Verb Header Card -->
-          <article class="verb-hero-card" id="verbHeroCard">
-            <div class="verb-hero-top">
-              <div class="verb-title-block">
-                <div class="verb-headline-row">
-                  <h1 class="verb-headline" id="verbHeadline">—</h1>
-                  <button type="button" class="speak-btn" id="speakVerbBtn" title="Listen in Dutch (nl-NL)" aria-label="Pronounce verb">
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 8v4h3.5L11 16V4L6.5 8H3Z" />
-                      <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16.2 5.3a6.5 6.5 0 0 1 0 9.4" />
-                    </svg>
-                  </button>
-                </div>
-                <p class="verb-english" id="verbEnglish">—</p>
-                <div class="verb-badges" id="verbBadges"></div>
-              </div>
-
-              <div class="verb-hero-actions">
-                <div class="aux-switcher" id="auxSwitcher" hidden>
-                  <span class="aux-switcher-label">Auxiliary:</span>
-                  <div class="segmented-sm" role="group" aria-label="Choose auxiliary verb">
-                    <button type="button" class="seg-btn" data-aux="hebben">hebben</button>
-                    <button type="button" class="seg-btn" data-aux="zijn">zijn</button>
-                  </div>
-                </div>
-                <div class="hero-btn-group">
-                  <button type="button" class="action-btn" id="saveVerbBtn" aria-pressed="false">
-                    <svg class="star-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round">
-                      <path d="M10 2.5l2.35 4.76 5.25.77-3.8 3.7.9 5.22L10 14.48 5.3 16.95l.9-5.22-3.8-3.7 5.25-.77L10 2.5Z" />
-                    </svg>
-                    <span id="saveVerbText">Save</span>
-                  </button>
-                  <button type="button" class="action-btn" id="copyPartsBtn" title="Copy principal parts">
-                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="7" y="7" width="9" height="10" rx="2" />
-                      <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-                    </svg>
-                    <span id="copyPartsText">Copy</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Principal Parts Strip (Stamtijden) -->
-            <div class="stamtijden-strip" id="stamtijdenStrip"></div>
-
-            <!-- Grammar Notes Callout -->
-            <div class="grammar-notes" id="grammarNotes" hidden></div>
-          </article>
-
-          <!-- Fixed Prepositions & Often Confused With Strip -->
-          <div class="learner-meta-grid" id="learnerMetaGrid" hidden>
-            <article class="learner-meta-card" id="prepositionsCard" hidden></article>
-            <article class="learner-meta-card" id="confusablesCard" hidden></article>
-          </div>
-
-          <!-- Timeline Filter Bar & Learner Controls -->
-          <div class="controls-bar">
-            <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
-              <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
-                All Tenses <span class="tl-count">8</span>
-              </button>
-              <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
-                <span class="tl-dot"></span>Past
-              </button>
-              <button type="button" class="tl-pill tl-present" data-group="present" role="tab" aria-selected="false">
-                <span class="tl-dot"></span>Present
-              </button>
-              <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
-                <span class="tl-dot"></span>Future
-              </button>
-              <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
-                <span class="tl-dot"></span>Conditional
-              </button>
-            </div>
-
-            <div class="view-toggles">
-              <label class="switch-chip" title="Show swapped word order for questions & time-first sentences, where jij drops -t (e.g. jij werkt → werk jij?)">
-                <input type="checkbox" id="toggleInversion" checked />
-                <span>Question form (jij-inversion)</span>
-              </label>
-              <label class="switch-chip" title="Color-code stem, endings, auxiliary, and separable prefix">
-                <input type="checkbox" id="toggleHighlight" checked />
-                <span>Highlight parts</span>
-              </label>
-              <div class="segmented-sm" role="group" aria-label="Layout mode">
-                <button type="button" class="seg-btn is-active" data-layout="cards">Cards</button>
-                <button type="button" class="seg-btn" data-layout="table">Matrix</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Highlight Legend (shown when Highlight Parts is ON) -->
-          <div class="highlight-legend" id="highlightLegend">
-            <span class="legend-title">Color guide:</span>
-            <span class="legend-item"><span class="seg-demo seg-aux">aux</span> auxiliary</span>
-            <span class="legend-item"><span class="seg-demo seg-stem">stam</span><span class="seg-demo seg-ending">ending</span> finite verb</span>
-            <span class="legend-item"><span class="seg-demo seg-pp">ge-…</span> participle</span>
-            <span class="legend-item"><span class="seg-demo seg-sep">op</span> separable prefix</span>
-            <span class="legend-item"><span class="seg-demo seg-refl">me</span> reflexive</span>
-            <span class="legend-tip">Tip: Click any conjugated row to hear Dutch pronunciation.</span>
-          </div>
-
-          <!-- Tenses Grid / Matrix Container -->
-          <div id="tensesContainer" class="tenses-container"></div>
-
-          <!-- Real-Life Sentence Patterns (Word Order Helper) -->
-          <section class="word-order-section" id="wordOrderSection">
-            <div class="phase-header">
-              <span class="phase-marker phase-marker-accent"></span>
-              <h2 class="phase-title">In a Real Sentence · Dutch Word Order</h2>
-              <span class="phase-line"></span>
-            </div>
-            <div class="word-order-grid" id="wordOrderGrid"></div>
-          </section>
-
-          <!-- Imperative, Participles & Context Examples -->
-          <div class="extras-grid" id="extrasGrid">
-            <article class="extra-card" id="extraFormsCard"></article>
-            <article class="extra-card" id="extraExamplesCard"></article>
-          </div>
-        </div>
+    <main class="hub-container">
+      <section class="hub-hero">
+        <span class="hub-kicker">Your Languages</span>
+        <h1 class="hub-title">Pick a studio to practice.</h1>
+        <p class="hub-subtitle">Each language lives in its own tailored companion while sharing the same design system and dark mode preference.</p>
       </section>
 
-      <!-- ================================================================
-           VIEW 2: INTERACTIVE VISUAL GRAMMAR GUIDE
-      ================================================================= -->
-      <section id="view-guide" class="view-section" hidden>
-        <div class="guide-header">
+      <section class="lang-grid" aria-label="Available language studios">
+        <!-- Dutch -->
+        <a href="./dutch/index.html" class="lang-card">
           <div>
-            <h2 class="section-title">Friendly Dutch Verb Grammar Guide</h2>
-            <p class="section-subtitle">The 4 core rules that unlock almost every Dutch verb — interactive and visual.</p>
-          </div>
-        </div>
-
-        <!-- 1. Interactive 't Ex-Fokschaap Checker -->
-        <article class="guide-card guide-card-hero">
-          <div class="guide-card-head">
-            <div>
-              <span class="guide-step-pill">Rule 1 · Regular Past Tense</span>
-              <h3 class="guide-card-title">Live <em>'t ex-fokschaap</em> Checker</h3>
-              <p class="guide-card-desc">To know whether a regular verb takes <strong>-te / -t</strong> or <strong>-de / -d</strong>, drop <strong>-en</strong> from the infinitive and check the <em>very last sound</em> — before any spelling changes like <code>v → f</code> or <code>z → s</code>!</p>
+            <div class="lang-card-top">
+              <span class="lang-mark" aria-hidden="true">V</span>
+              <span class="lang-code">NL · Nederlands</span>
+            </div>
+            <h2 class="lang-name">Dutch — Vervoeg</h2>
+            <p class="lang-native">Dutch Verb &amp; Vocabulary Studio</p>
+            <p class="lang-desc">All 8 tenses, live 't ex-fokschaap checker, word order patterns, CEFR A1–C2 vocabulary with de/het quiz, and quick drills.</p>
+            <div class="lang-tags">
+              <span class="lang-tag">8 Tenses</span>
+              <span class="lang-tag">Grammar Guide</span>
+              <span class="lang-tag">1,300+ Words</span>
+              <span class="lang-tag">Quick Drill</span>
             </div>
           </div>
-
-          <div class="kof-controls">
-            <div class="kof-input-wrap">
-              <input type="text" id="kofInput" class="kof-input" placeholder="Test any Dutch verb (e.g. werken, leven, reizen, praten)..." autocomplete="off" spellcheck="false" />
-              <button type="button" class="action-btn" id="kofUseCurrentBtn">Use current verb</button>
-            </div>
-            <div class="kof-samples" id="kofSamples">
-              <span class="quick-chips-label">Try tricky ones:</span>
-              <button type="button" class="quick-chip" data-kof-sample="werken">werken</button>
-              <button type="button" class="quick-chip" data-kof-sample="leven">leven (v→f!)</button>
-              <button type="button" class="quick-chip" data-kof-sample="reizen">reizen (z→s!)</button>
-              <button type="button" class="quick-chip" data-kof-sample="praten">praten</button>
-              <button type="button" class="quick-chip" data-kof-sample="douchen">douchen (ch!)</button>
-              <button type="button" class="quick-chip" data-kof-sample="wandelen">wandelen</button>
-              <button type="button" class="quick-chip" data-kof-sample="spreken">spreken (strong)</button>
-            </div>
+          <div class="lang-card-footer">
+            <span>Open Dutch Studio</span>
+            <span aria-hidden="true">→</span>
           </div>
+        </a>
 
-          <div class="kof-result" id="kofResult"></div>
-        </article>
-
-        <!-- 2–4: Grid of Visual Rules -->
-        <div class="guide-grid">
-          <!-- Rule 2: hebben vs zijn -->
-          <article class="guide-card">
-            <span class="guide-step-pill pill-present-soft">Rule 2 · Perfect Tenses</span>
-            <h3 class="guide-card-title">When to use <em>hebben</em> vs <em>zijn</em></h3>
-            <p class="guide-card-desc">About 90% of Dutch verbs take <strong>hebben</strong>. Switch to <strong>zijn</strong> in two clear situations:</p>
-
-            <div class="rule-blocks">
-              <div class="rule-block">
-                <div class="rule-block-title">1. Change of state or position</div>
-                <p>Something transforms, starts, stops, or moves into a new state:</p>
-                <div class="guide-verb-pills">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="worden">worden</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="beginnen">beginnen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="vallen">vallen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="opstaan">opstaan</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="groeien">groeien</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="verhuizen">verhuizen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="slagen">slagen</button>
-                </div>
-              </div>
-
-              <div class="rule-block">
-                <div class="rule-block-title">2. Movement with a destination</div>
-                <p>Compare <strong>activity</strong> (<code>hebben</code>) vs <strong>going from A → B</strong> (<code>zijn</code>):</p>
-                <div class="compare-mini">
-                  <div class="compare-row" data-guide-speak="Ik heb een uur gelopen.">
-                    <span class="pill pill-level">hebben</span>
-                    <span>Ik <strong>heb</strong> een uur gelopen. <em>(activity)</em></span>
-                  </div>
-                  <div class="compare-row" data-guide-speak="Ik ben naar huis gelopen.">
-                    <span class="pill pill-zijn">zijn</span>
-                    <span>Ik <strong>ben</strong> naar huis gelopen. <em>(destination!)</em></span>
-                  </div>
-                </div>
-                <div class="guide-verb-pills">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="lopen">lopen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="fietsen">fietsen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="rijden">rijden</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="vliegen">vliegen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="reizen">reizen</button>
-                </div>
-              </div>
-
-              <div class="rule-block">
-                <div class="rule-block-title">3. Always <em>zijn</em> (memorize these 4!)</div>
-                <div class="guide-verb-pills">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="zijn">zijn</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="gaan">gaan</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="komen">komen</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="blijven">blijven</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="gebeuren">gebeuren</button>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Rule 3: Separable vs Inseparable Verbs -->
-          <article class="guide-card">
-            <span class="guide-step-pill pill-sep-soft">Rule 3 · Prefix Verbs</span>
-            <h3 class="guide-card-title">Separable vs Inseparable Verbs</h3>
-            <p class="guide-card-desc">Listen to where the word stress falls: <strong>stressed</strong> prefixes split off (<code>ÓP·bellen</code>); <strong>unstressed</strong> prefixes never split and take <strong>no <code>ge-</code></strong> (<code>be·TÁ·len</code>).</p>
-
-            <div class="sep-compare-table">
-              <div class="sep-col">
-                <div class="sep-col-head">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="opbellen">op·bellen</button>
-                  <span class="pill pill-sep">Separable</span>
-                </div>
-                <div class="sep-row"><span>Present</span><strong>Ik bel je <span class="hl-tag-sep">op</span>.</strong></div>
-                <div class="sep-row"><span>Past (O.V.T.)</span><strong>Ik belde je <span class="hl-tag-sep">op</span>.</strong></div>
-                <div class="sep-row"><span>Participle</span><strong><span class="hl-tag-sep">op</span><span class="hl-tag-pp">ge</span>beld</strong></div>
-                <div class="sep-row"><span>te + inf</span><strong><span class="hl-tag-sep">op</span> te bellen</strong></div>
-                <div class="sep-row"><span>omdat...</span><strong>… omdat ik je <span class="hl-tag-sep">op</span>bel.</strong></div>
-              </div>
-              <div class="sep-col">
-                <div class="sep-col-head">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="betalen">be·talen</button>
-                  <span class="pill pill-level">Inseparable</span>
-                </div>
-                <div class="sep-row"><span>Present</span><strong>Ik betaal nu.</strong></div>
-                <div class="sep-row"><span>Past (O.V.T.)</span><strong>Ik betaalde nu.</strong></div>
-                <div class="sep-row"><span>Participle</span><strong>betaald <em>(no ge-!)</em></strong></div>
-                <div class="sep-row"><span>te + inf</span><strong>te betalen</strong></div>
-                <div class="sep-row"><span>omdat...</span><strong>… omdat ik betaal.</strong></div>
-              </div>
-            </div>
-
-            <div class="prefix-cheat-row">
-              <div><strong>Never split (no <code>ge-</code>):</strong> <code>be-</code>, <code>er-</code>, <code>ge-</code>, <code>her-</code>, <code>ont-</code>, <code>ver-</code></div>
-              <div><strong>Usually split:</strong> <code>aan-</code>, <code>af-</code>, <code>in-</code>, <code>mee-</code>, <code>op-</code>, <code>uit-</code>, <code>terug-</code>, <code>weg-</code></div>
-            </div>
-          </article>
-
-          <!-- Rule 4: jij-inversion & the -dt rule -->
-          <article class="guide-card guide-card-wide">
-            <span class="guide-step-pill pill-past-soft">Rule 4 · Present Tense Traps</span>
-            <h3 class="guide-card-title">Why <em>jij</em> Drops the <code>-t</code> (Inversion) &amp; the <code>-dt</code> Rule</h3>
-            <p class="guide-card-desc"><strong>What is inversion?</strong> Normally Dutch puts the person first (<code>jij werkt</code>), but in questions (<code>werk jij?</code>) or after a time/place word (<code>morgen werk jij</code>), the verb and subject <strong>swap places</strong>. Whenever <code>jij / je</code> lands right <em>after</em> the verb, the <code>-t</code> disappears!</p>
-
-            <div class="inversion-grid">
-              <div class="inv-box">
-                <div class="inv-box-title">Drop the <code>-t</code> ONLY when <code>jij / je</code> comes right after the verb</div>
-                <div class="inv-examples">
-                  <div class="inv-pair" data-guide-speak="Jij werkt. Werk jij?">
-                    <span>jij werk<strong>t</strong></span>
-                    <span class="inv-arrow">→</span>
-                    <span><strong>werk</strong> jij?</span>
-                  </div>
-                  <div class="inv-pair" data-guide-speak="Jij wordt. Word jij?">
-                    <span>jij word<strong>t</strong></span>
-                    <span class="inv-arrow">→</span>
-                    <span><strong>word</strong> jij?</span>
-                  </div>
-                  <div class="inv-pair" data-guide-speak="Jij belt op. Bel jij op?">
-                    <span>jij bel<strong>t</strong> op</span>
-                    <span class="inv-arrow">→</span>
-                    <span><strong>bel</strong> jij op?</span>
-                  </div>
-                  <div class="inv-pair is-exception" data-guide-speak="U werkt. Werkt u?">
-                    <span>u werk<strong>t</strong></span>
-                    <span class="inv-arrow">→</span>
-                    <span>werk<strong>t</strong> u? <em>(u keeps -t!)</em></span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="inv-box">
-                <div class="inv-box-title">Why Dutch writes <code>-dt</code> (sounds just like <code>-t</code>!)</div>
-                <p class="inv-note">Think of <strong>werken</strong> as a template — even when a verb stem already ends in <strong>-d</strong> (like <code>word-</code>, <code>vind-</code>, <code>antwoord-</code>), Dutch still adds the regular <strong>+t</strong> ending for <code>jij</code>, <code>u</code>, and <code>hij/zij/het</code>:</p>
-                <div class="dt-demo">
-                  <div><code>ik</code> + stam → ik <strong>word</strong> <em>(like ik werk)</em></div>
-                  <div><code>hij</code> + stam + <code>t</code> → hij <strong>word<span class="hl-tag-ending">t</span></strong> <em>(like hij werk<span class="hl-tag-ending">t</span>)</em></div>
-                  <div><code>wij</code> + inf → wij <strong>worden</strong> <em>(like wij werken)</em></div>
-                </div>
-                <div class="guide-verb-pills" style="margin-top: 10px;">
-                  <button type="button" class="guide-verb-pill" data-jump-verb="worden">worden</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="vinden">vinden</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="antwoorden">antwoorden</button>
-                  <button type="button" class="guide-verb-pill" data-jump-verb="houden">houden</button>
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           VIEW 3: VOCABULARY LISTS (CEFR LEVELS & THEMES, DE/HET & PLURALS)
-      ================================================================= -->
-      <section id="view-vocab" class="view-section" hidden>
-        <div class="library-header">
+        <!-- German -->
+        <a href="./german/index.html" class="lang-card is-german">
           <div>
-            <h2 class="section-title">Dutch Vocabulary Lists</h2>
-            <p class="section-subtitle" id="vocabSubtitle">Browse everyday Dutch nouns by CEFR level and theme, with articles (de / het) and plurals.</p>
-          </div>
-          <div class="vocab-top-controls">
-            <label class="switch-chip" title="Hide de/het articles so you can test yourself on each noun">
-              <input type="checkbox" id="vocabQuizArticles" />
-              <span>Hide de/het (quiz me)</span>
-            </label>
-            <input type="text" id="vocabSearchInput" class="library-filter-input" placeholder="Search Dutch or English..." autocomplete="off" />
-          </div>
-        </div>
-
-        <div class="vocab-tip-banner">
-          <span class="vocab-art-badge is-de">de</span>
-          <span class="vocab-art-badge is-het">het</span>
-          <span class="vocab-art-badge is-adj">adj</span>
-          <span class="vocab-art-badge is-adv">adv</span>
-          <span><strong>Quick memory tip:</strong> Every Dutch <strong>plural</strong> always uses <strong>de</strong> (even <code>het</code>-words like <code>het huis → de huizen</code>), and every diminutive ending in <code>-je</code> uses <strong>het</strong>. Click any card to hear pronunciation.</span>
-        </div>
-
-        <div class="vocab-filter-group">
-          <div class="vocab-filter-row">
-            <span class="vocab-filter-label">CEFR Level</span>
-            <div class="vocab-chips" id="vocabLevelFilters">
-              <button type="button" class="filter-chip is-active" data-vocab-level="all">All Levels</button>
-              <button type="button" class="filter-chip" data-vocab-level="A1">A1</button>
-              <button type="button" class="filter-chip" data-vocab-level="A2">A2</button>
-              <button type="button" class="filter-chip" data-vocab-level="B1">B1</button>
-              <button type="button" class="filter-chip" data-vocab-level="B2">B2</button>
-              <button type="button" class="filter-chip" data-vocab-level="C1">C1</button>
-              <button type="button" class="filter-chip" data-vocab-level="C2">C2</button>
+            <div class="lang-card-top">
+              <span class="lang-mark is-german" aria-hidden="true">K</span>
+              <span class="lang-code">DE · Deutsch</span>
             </div>
-            <div class="segmented-sm vocab-art-filter" id="vocabArtFilters" role="group" aria-label="Filter by article or word type">
-              <button type="button" class="seg-btn is-active" data-vocab-art="all">All</button>
-              <button type="button" class="seg-btn" data-vocab-art="de">de</button>
-              <button type="button" class="seg-btn" data-vocab-art="het">het</button>
-              <button type="button" class="seg-btn" data-vocab-art="adj">adj</button>
-              <button type="button" class="seg-btn" data-vocab-art="adv">adv</button>
+            <h2 class="lang-name">German — Konjugier</h2>
+            <p class="lang-native">German Verb &amp; Vocabulary Studio</p>
+            <p class="lang-desc">All 8 tenses &amp; Konjunktiv II, live Partizip II analyzer, 4-case &amp; Dativ guide, CEFR A1–C2 der/die/das vocabulary, and quick drills.</p>
+            <div class="lang-tags">
+              <span class="lang-tag">8 Tenses &amp; Konj. II</span>
+              <span class="lang-tag">4 Cases Guide</span>
+              <span class="lang-tag">der/die/das Vocab</span>
+              <span class="lang-tag">Quick Drill</span>
             </div>
           </div>
-
-          <div class="vocab-filter-row">
-            <span class="vocab-filter-label">Theme</span>
-            <div class="vocab-chips" id="vocabThemeFilters"></div>
+          <div class="lang-card-footer">
+            <span>Open German Studio</span>
+            <span aria-hidden="true">→</span>
           </div>
-        </div>
+        </a>
 
-        <div class="vocab-grid" id="vocabGrid"></div>
-        <div class="vocab-load-more" id="vocabLoadMore" hidden>
-          <button type="button" class="action-btn" id="vocabLoadMoreBtn">Show more words</button>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           VIEW 4: SAVED & BROWSE LIBRARY
-      ================================================================= -->
-      <section id="view-library" class="view-section" hidden>
-        <div class="library-header">
+        <!-- Future Language Slot -->
+        <div class="lang-card lang-card-placeholder" aria-hidden="true">
           <div>
-            <h2 class="section-title">Saved Verbs &amp; Full Dictionary</h2>
-            <p class="section-subtitle" id="librarySubtitle">Explore all curated Dutch verbs by level, type, or your personal bookmarks.</p>
+            <div class="lang-card-top">
+              <span class="placeholder-icon">+</span>
+              <span class="lang-code">Coming soon</span>
+            </div>
+            <h2 class="lang-name">Next Language</h2>
+            <p class="lang-desc" style="margin-top: 8px;">Add a new sibling folder (e.g. <code>spanish/</code>, <code>french/</code>, <code>japanese/</code>) linking <code>../shared/style.css</code> and <code>../shared/theme.js</code>, then add its card here.</p>
           </div>
-          <div class="library-search-wrap">
-            <input type="text" id="libraryFilterInput" class="library-filter-input" placeholder="Filter list..." autocomplete="off" />
+          <div class="lang-card-footer" style="color: var(--text-muted);">
+            <span>Ready for language #3</span>
           </div>
-        </div>
-
-        <div class="library-filters" id="libraryFilters">
-          <button type="button" class="filter-chip is-active" data-filter="saved">★ Saved</button>
-          <button type="button" class="filter-chip" data-filter="all">All Verbs</button>
-          <button type="button" class="filter-chip" data-filter="A1">A1</button>
-          <button type="button" class="filter-chip" data-filter="A2">A2</button>
-          <button type="button" class="filter-chip" data-filter="B1">B1</button>
-          <button type="button" class="filter-chip" data-filter="B2">B2</button>
-          <button type="button" class="filter-chip" data-filter="C1">C1</button>
-          <button type="button" class="filter-chip" data-filter="C2">C2</button>
-          <button type="button" class="filter-chip" data-filter="strong">Strong &amp; Irregular</button>
-          <button type="button" class="filter-chip" data-filter="weak">Weak (Regular)</button>
-          <button type="button" class="filter-chip" data-filter="sep">Separable</button>
-          <button type="button" class="filter-chip" data-filter="refl">Reflexive</button>
-          <button type="button" class="filter-chip" data-filter="zijn">Uses zijn</button>
-        </div>
-
-        <div class="library-grid" id="libraryGrid"></div>
-      </section>
-
-      <!-- ================================================================
-           VIEW 3: QUICK DRILL (Interactive Practice)
-      ================================================================= -->
-      <section id="view-drill" class="view-section" hidden>
-        <div class="drill-shell">
-          <div class="drill-top">
-            <div>
-              <h2 class="section-title">Quick Conjugation Drill</h2>
-              <p class="section-subtitle">Practice typing Dutch conjugations across present, past, perfect, and future tenses.</p>
-            </div>
-            <div class="drill-stats">
-              <div class="stat-pill">
-                <span class="stat-label">Streak</span>
-                <span class="stat-value" id="drillStreak">0</span>
-              </div>
-              <div class="stat-pill">
-                <span class="stat-label">Score</span>
-                <span class="stat-value" id="drillScore">0 / 0</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="drill-controls">
-            <div class="drill-select-group">
-              <label for="drillPoolSelect">Verb pool</label>
-              <select id="drillPoolSelect">
-                <option value="a1a2">Essential A1–A2</option>
-                <option value="strong">Strong &amp; Irregular</option>
-                <option value="sep">Separable Verbs</option>
-                <option value="saved">My Saved Verbs</option>
-                <option value="all">All Verbs</option>
-              </select>
-            </div>
-            <div class="drill-select-group">
-              <label for="drillTenseSelect">Tenses</label>
-              <select id="drillTenseSelect">
-                <option value="core">Core 4 (O.T.T., O.V.T., V.T.T., O.T.T.T.)</option>
-                <option value="all8">All 8 Tenses</option>
-                <option value="ott">O.T.T. (Present) only</option>
-                <option value="ovt">O.V.T. (Simple Past) only</option>
-                <option value="vtt">V.T.T. (Present Perfect) only</option>
-              </select>
-            </div>
-          </div>
-
-          <article class="drill-card" id="drillCard">
-            <div class="drill-card-meta">
-              <span class="drill-tense-badge" id="drillTenseBadge">—</span>
-              <span class="drill-tense-en" id="drillTenseEn">—</span>
-            </div>
-            <div class="drill-verb-prompt">
-              <span class="drill-infinitive" id="drillInfinitive">—</span>
-              <span class="drill-meaning" id="drillMeaning">—</span>
-            </div>
-            <form class="drill-form" id="drillForm">
-              <div class="drill-input-row">
-                <span class="drill-pronoun" id="drillPronoun">ik</span>
-                <input type="text" id="drillAnswerInput" class="drill-input" placeholder="Type conjugated form..." autocomplete="off" autocorrect="off" spellcheck="false" />
-                <button type="submit" class="primary-btn" id="drillSubmitBtn">Check</button>
-              </div>
-            </form>
-            <div class="drill-feedback" id="drillFeedback" hidden></div>
-            <div class="drill-card-footer">
-              <button type="button" class="ghost-btn" id="drillHintBtn">Show hint</button>
-              <button type="button" class="ghost-btn" id="drillInspectBtn">Inspect full table</button>
-              <button type="button" class="action-btn" id="drillNextBtn">Next verb →</button>
-            </div>
-          </article>
         </div>
       </section>
     </main>
-
-    <!-- Toast notification -->
-    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   </div>
 
-  <!-- Classic script loading ensures seamless support over both file:// and http:// -->
-  <script src="verbs-data.js?v=5"></script>
-  <script src="conjugator.js?v=5"></script>
-  <script src="learner-extras.js?v=5"></script>
-  <script src="vocab-data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn && window.StudioTheme) {
+        btn.addEventListener("click", () => window.StudioTheme.toggle());
+      }
+    })();
+  </script>
 </body>
 </html>

@@ -1,67 +1,63 @@
 /**
- * Vervoeg — Interactive UI Controller
- * Handles live top-down autocomplete dropdown, keyboard navigation,
- * chronological tense rendering, auxiliary switching, Dutch TTS pronunciation,
- * bookmarks, browse library, and Quick Drill mode.
+ * Konjugier — German Verb Studio UI Controller
+ * Handles live top-down autocomplete dropdown (umlaut-tolerant), keyboard navigation,
+ * chronological tense & Konjunktiv II rendering, haben/sein switching, German TTS (de-DE),
+ * live Partizip II analyzer, der/die/das vocabulary quiz, bookmarks, and Quick Drill.
  */
 (function () {
   "use strict";
 
-  const VERBS = window.DUTCH_VERBS || [];
-  const C = window.DutchConjugator;
-  const EXTRAS = window.DutchLearnerExtras;
-  const VOCAB = window.DUTCH_VOCAB || [];
-  const VOCAB_THEMES = window.DUTCH_VOCAB_THEMES || [];
+  const VERBS = window.GERMAN_VERBS || [];
+  const C = window.GermanConjugator;
+  const EXTRAS = window.GermanLearnerExtras;
+  const VOCAB = window.GERMAN_VOCAB || [];
+  const VOCAB_THEMES = window.GERMAN_VOCAB_THEMES || [];
   const VOCAB_THEME_MAP = new Map(VOCAB_THEMES.map((t) => [t.id, t]));
   const SEARCH_INDEX = C.buildSearchIndex(VERBS);
   const VERB_BY_INF = new Map(VERBS.map((v) => [v.inf.toLowerCase(), v]));
 
   const STARTER_VERBS = [
-    "spreken",
-    "zijn",
-    "hebben",
-    "gaan",
-    "komen",
-    "werken",
-    "opbellen",
-    "lopen",
-    "zich aankleden",
-    "worden"
+    "sprechen",
+    "sein",
+    "haben",
+    "werden",
+    "gehen",
+    "fahren",
+    "anrufen",
+    "arbeiten",
+    "studieren",
+    "sich freuen"
   ];
 
   const STORAGE_KEYS = {
-    saved: "vervoeg_saved_v1",
-    recent: "vervoeg_recent_v1",
-    theme: "vervoeg_theme_v1",
-    prefs: "vervoeg_prefs_v1"
+    saved: "konjugier_saved_v1",
+    recent: "konjugier_recent_v1",
+    theme: "studio_theme_v1",
+    prefs: "konjugier_prefs_v1"
   };
 
   // Application state
   const state = {
     activeView: "conjugator",
-    currentVerb: VERB_BY_INF.get("spreken") || VERBS[0],
-    selectedAux: null, // "hebben" | "zijn" | null (default)
+    currentVerb: VERB_BY_INF.get("sprechen") || VERBS[0],
+    selectedAux: null, // "haben" | "sein" | null
     tenseGroup: "all", // "all" | "past" | "present" | "future" | "conditional"
     layout: "cards",   // "cards" | "table"
-    showInversion: true,
+    showKonjAlt: true,
     highlightParts: true,
-    saved: loadJson(STORAGE_KEYS.saved, ["zijn", "hebben", "spreken", "opbellen"]),
+    saved: loadJson(STORAGE_KEYS.saved, ["sein", "haben", "sprechen", "anrufen"]),
     recent: loadJson(STORAGE_KEYS.recent, []),
-    // Dropdown state
     dropdownOpen: false,
     suggestions: [],
     highlightedIndex: -1,
-    // Library state
     libraryFilter: "saved",
     libraryQuery: "",
-    // Vocabulary state
     vocabLevel: "all",
     vocabTheme: "all",
     vocabArt: "all",
     vocabQuery: "",
     vocabQuizArticles: false,
     vocabPageSize: 120,
-    // Drill state
     drill: {
       current: null,
       streak: 0,
@@ -73,7 +69,7 @@
 
   // Restore saved display preferences
   const savedPrefs = loadJson(STORAGE_KEYS.prefs, {});
-  if (typeof savedPrefs.showInversion === "boolean") state.showInversion = savedPrefs.showInversion;
+  if (typeof savedPrefs.showKonjAlt === "boolean") state.showKonjAlt = savedPrefs.showKonjAlt;
   if (typeof savedPrefs.highlightParts === "boolean") state.highlightParts = savedPrefs.highlightParts;
   if (savedPrefs.layout === "cards" || savedPrefs.layout === "table") state.layout = savedPrefs.layout;
 
@@ -120,7 +116,7 @@
     confusablesCard: document.getElementById("confusablesCard"),
 
     tlPills: document.querySelectorAll(".tl-pill"),
-    toggleInversion: document.getElementById("toggleInversion"),
+    toggleKonjAlt: document.getElementById("toggleKonjAlt"),
     toggleHighlight: document.getElementById("toggleHighlight"),
     layoutBtns: document.querySelectorAll("[data-layout]"),
     highlightLegend: document.getElementById("highlightLegend"),
@@ -129,14 +125,16 @@
     extraFormsCard: document.getElementById("extraFormsCard"),
     extraExamplesCard: document.getElementById("extraExamplesCard"),
 
-    kofInput: document.getElementById("kofInput"),
-    kofUseCurrentBtn: document.getElementById("kofUseCurrentBtn"),
-    kofSamples: document.getElementById("kofSamples"),
-    kofResult: document.getElementById("kofResult"),
+    // Guide
+    ppInput: document.getElementById("ppInput"),
+    ppUseCurrentBtn: document.getElementById("ppUseCurrentBtn"),
+    ppSamples: document.getElementById("ppSamples"),
+    ppResult: document.getElementById("ppResult"),
 
+    // Vocabulary
     vocabSubtitle: document.getElementById("vocabSubtitle"),
-    vocabQuizArticles: document.getElementById("vocabQuizArticles"),
     vocabSearchInput: document.getElementById("vocabSearchInput"),
+    vocabQuizArticles: document.getElementById("vocabQuizArticles"),
     vocabLevelFilters: document.getElementById("vocabLevelFilters"),
     vocabArtFilters: document.getElementById("vocabArtFilters"),
     vocabThemeFilters: document.getElementById("vocabThemeFilters"),
@@ -144,11 +142,13 @@
     vocabLoadMore: document.getElementById("vocabLoadMore"),
     vocabLoadMoreBtn: document.getElementById("vocabLoadMoreBtn"),
 
+    // Library
     librarySubtitle: document.getElementById("librarySubtitle"),
     libraryFilterInput: document.getElementById("libraryFilterInput"),
     libraryFilters: document.getElementById("libraryFilters"),
     libraryGrid: document.getElementById("libraryGrid"),
 
+    // Drill
     drillStreak: document.getElementById("drillStreak"),
     drillScore: document.getElementById("drillScore"),
     drillPoolSelect: document.getElementById("drillPoolSelect"),
@@ -157,9 +157,10 @@
     drillTenseEn: document.getElementById("drillTenseEn"),
     drillInfinitive: document.getElementById("drillInfinitive"),
     drillMeaning: document.getElementById("drillMeaning"),
-    drillForm: document.getElementById("drillForm"),
     drillPronoun: document.getElementById("drillPronoun"),
+    drillForm: document.getElementById("drillForm"),
     drillAnswerInput: document.getElementById("drillAnswerInput"),
+    drillUmlautBar: document.getElementById("drillUmlautBar"),
     drillFeedback: document.getElementById("drillFeedback"),
     drillHintBtn: document.getElementById("drillHintBtn"),
     drillInspectBtn: document.getElementById("drillInspectBtn"),
@@ -233,7 +234,7 @@
     }, 2200);
   }
 
-  function speakDutch(text, rowEl) {
+  function speakGerman(text, rowEl) {
     if (!("speechSynthesis" in window)) {
       showToast("Speech synthesis is not available in this browser.");
       return;
@@ -241,11 +242,11 @@
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "nl-NL";
+      utter.lang = "de-DE";
       utter.rate = 0.92;
       const voices = window.speechSynthesis.getVoices();
-      const nlVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("nl"));
-      if (nlVoice) utter.voice = nlVoice;
+      const deVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("de"));
+      if (deVoice) utter.voice = deVoice;
       if (rowEl) {
         rowEl.classList.add("is-speaking");
         utter.onend = () => rowEl.classList.remove("is-speaking");
@@ -272,6 +273,10 @@
   // Theme & Navigation
   // =========================================================================
   function initTheme() {
+    if (window.StudioTheme) {
+      window.StudioTheme.init();
+      return;
+    }
     const stored = loadJson(STORAGE_KEYS.theme, null);
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     const theme = stored || (prefersDark ? "dark" : "light");
@@ -279,6 +284,10 @@
   }
 
   function toggleTheme() {
+    if (window.StudioTheme) {
+      window.StudioTheme.toggle();
+      return;
+    }
     const cur = document.documentElement.getAttribute("data-theme") || "light";
     const next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
@@ -301,10 +310,10 @@
       renderVocabThemes();
       renderVocab();
     } else if (viewName === "guide") {
-      if (!els.kofInput.value.trim() && state.currentVerb) {
-        els.kofInput.value = state.currentVerb.inf;
+      if (!els.ppInput.value.trim() && state.currentVerb) {
+        els.ppInput.value = state.currentVerb.inf;
       }
-      renderKofschipAnalyzer(els.kofInput.value || (state.currentVerb ? state.currentVerb.inf : "werken"));
+      renderPartizipAnalyzer(els.ppInput.value || (state.currentVerb ? state.currentVerb.inf : "arbeiten"));
     } else if (viewName === "drill" && !state.drill.current) {
       nextDrillQuestion();
     }
@@ -316,7 +325,6 @@
   function buildSuggestions(query) {
     const trimmed = query.trim();
     if (!trimmed) {
-      // Show recent + starter suggestions when user clicks/focuses the empty search bar
       const picked = [];
       const seen = new Set();
       state.recent.forEach((inf) => {
@@ -334,7 +342,7 @@
         }
       });
       return {
-        header: state.recent.length ? "Recent & Popular Dutch Verbs" : "Popular Dutch Verbs to Try",
+        header: state.recent.length ? "Recent & Popular German Verbs" : "Popular German Verbs to Try",
         meta: VERBS.length + " verbs indexed",
         items: picked
       };
@@ -343,9 +351,11 @@
     const matches = C.searchVerbs(SEARCH_INDEX, trimmed, 10);
     const items = matches.slice();
 
-    // Check if an exact infinitive match exists; if not and input looks like a Dutch verb, add live auto-conjugate option
     const exactExists = items.some(
-      (m) => m.conj.cleanInf.toLowerCase() === trimmed.toLowerCase() || m.verb.inf.toLowerCase() === trimmed.toLowerCase()
+      (m) =>
+        m.conj.cleanInf.toLowerCase() === trimmed.toLowerCase() ||
+        m.verb.inf.toLowerCase() === trimmed.toLowerCase() ||
+        C.normalizeGerman(m.conj.cleanInf) === C.normalizeGerman(trimmed)
     );
     if (!exactExists) {
       const customVerb = C.createCustomRegularVerb(trimmed);
@@ -363,7 +373,7 @@
       header: matches.length
         ? 'Suggestions for "' + trimmed + '"'
         : items.length
-        ? 'Not in curated dictionary — auto-conjugate available'
+        ? "Not in curated dictionary — auto-conjugate available"
         : 'No matching verbs for "' + trimmed + '"',
       meta: matches.length + (matches.length === 1 ? " match" : " matches"),
       items: items
@@ -397,11 +407,11 @@
   function renderSuggestionsList(query) {
     if (state.suggestions.length === 0) {
       els.suggestionsMenu.innerHTML =
-        '<li class="suggestions-empty">No matching verb found. Try typing a Dutch infinitive ending in <strong>-en</strong>, a past tense like <strong>kwam</strong>, or an English meaning like <strong>speak</strong>.</li>';
+        '<li class="suggestions-empty">No matching verb found. Try a German infinitive ending in <strong>-en</strong>, a past tense like <strong>fuhr</strong> or <strong>sprach</strong>, or an English meaning like <strong>speak</strong>.</li>';
       return;
     }
 
-    const html = state.suggestions
+    els.suggestionsMenu.innerHTML = state.suggestions
       .map((item, idx) => {
         const v = item.verb;
         const isActive = idx === state.highlightedIndex;
@@ -419,9 +429,10 @@
           pills.push('<span class="pill pill-custom">Regular estimate</span>');
         } else {
           if (v.sep) pills.push('<span class="pill pill-sep">sep</span>');
-          if (v.refl) pills.push('<span class="pill pill-refl">zich</span>');
-          if (v.aux === "zijn") pills.push('<span class="pill pill-zijn">zijn</span>');
-          else if (v.aux === "both") pills.push('<span class="pill pill-zijn">heb/zijn</span>');
+          if (v.refl) pills.push('<span class="pill pill-refl">sich</span>');
+          if (v.gov === "Dat") pills.push('<span class="pill pill-case">+Dat</span>');
+          if (v.aux === "sein") pills.push('<span class="pill pill-zijn">sein</span>');
+          else if (v.aux === "both") pills.push('<span class="pill pill-zijn">hab/sein</span>');
           pills.push('<span class="pill pill-' + v.type + '">' + escapeHtml(v.type) + "</span>");
           pills.push('<span class="pill pill-level">' + escapeHtml(v.level) + "</span>");
         }
@@ -462,8 +473,6 @@
         );
       })
       .join("");
-
-    els.suggestionsMenu.innerHTML = html;
   }
 
   function updateDropdownHighlight(newIdx) {
@@ -475,9 +484,7 @@
       const active = i === state.highlightedIndex;
       row.classList.toggle("is-highlighted", active);
       row.setAttribute("aria-selected", active ? "true" : "false");
-      if (active) {
-        row.scrollIntoView({ block: "nearest" });
-      }
+      if (active) row.scrollIntoView({ block: "nearest" });
     });
   }
 
@@ -495,7 +502,7 @@
   function selectVerb(verb, opts) {
     const options = opts || {};
     state.currentVerb = verb;
-    state.selectedAux = null; // Reset to verb's default auxiliary
+    state.selectedAux = null;
 
     if (!verb.isCustom) {
       state.recent = [verb.inf].concat(state.recent.filter((x) => x !== verb.inf)).slice(0, 8);
@@ -576,17 +583,26 @@
     const badges = [];
     badges.push('<span class="pill pill-' + verb.type + '">' + escapeHtml(typeLabel(verb.type)) + "</span>");
     if (verb.level) badges.push('<span class="pill pill-level">CEFR ' + escapeHtml(verb.level) + "</span>");
+    if (verb.vowelChange) badges.push('<span class="pill pill-vowel">Stem change: ' + escapeHtml(verb.vowelChange) + "</span>");
+    if (verb.gov) badges.push('<span class="pill pill-case">+ ' + escapeHtml(verb.gov) + "</span>");
     if (verb.sep) badges.push('<span class="pill pill-sep">Separable (' + escapeHtml(verb.sep) + "-)</span>");
     if (verb.insep) badges.push('<span class="pill pill-level">Inseparable prefix</span>');
-    if (verb.refl) badges.push('<span class="pill pill-refl">Reflexive (zich)</span>');
-    if (verb.aux === "zijn") badges.push('<span class="pill pill-zijn">Auxiliary: zijn</span>');
-    else if (verb.aux === "both") badges.push('<span class="pill pill-zijn">Auxiliary: hebben / zijn</span>');
-    else if (!verb.noCompound) badges.push('<span class="pill pill-level">Auxiliary: hebben</span>');
-    if (verb.impersonal) badges.push('<span class="pill pill-level">Usually impersonal (het)</span>');
+    if (data.isIeren) badges.push('<span class="pill pill-level">-ieren (no ge-)</span>');
+    if (verb.refl) {
+      badges.push(
+        '<span class="pill pill-refl">Reflexive (sich · ' +
+          (verb.reflCase === "dat" ? "Dativ" : "Akkusativ") +
+          ")</span>"
+      );
+    }
+    if (verb.aux === "sein") badges.push('<span class="pill pill-zijn">Auxiliary: sein</span>');
+    else if (verb.aux === "both") badges.push('<span class="pill pill-zijn">Auxiliary: haben / sein</span>');
+    else badges.push('<span class="pill pill-level">Auxiliary: haben</span>');
+    if (verb.impersonal) badges.push('<span class="pill pill-level">Usually impersonal (es)</span>');
     if (verb.isCustom) badges.push('<span class="pill pill-custom">Auto-conjugated</span>');
     els.verbBadges.innerHTML = badges.join("");
 
-    // Auxiliary switcher (only for dual-aux verbs like lopen, rijden, reizen, vergeten)
+    // Auxiliary switcher (for dual-aux verbs like fahren, fliegen, schwimmen, ziehen)
     if (verb.aux === "both") {
       els.auxSwitcher.hidden = false;
       els.auxSwitcher.querySelectorAll("[data-aux]").forEach((btn) => {
@@ -603,29 +619,29 @@
     els.saveVerbText.textContent = isSaved ? "Saved" : "Save";
     els.saveVerbBtn.disabled = Boolean(verb.isCustom);
 
-    // 2. Principal Parts Strip (Stamtijden)
+    // 2. Principal Parts Strip (Stammformen)
     const pp = data.principalParts;
     els.stamtijdenStrip.innerHTML =
-      '<div class="stam-cell"><span class="stam-label">Infinitief</span><span class="stam-value">' +
-      escapeHtml(pp.infinitief) +
+      '<div class="stam-cell"><span class="stam-label">Infinitiv</span><span class="stam-value">' +
+      escapeHtml(pp.infinitiv) +
       '</span><span class="stam-sub">' +
-      escapeHtml(pp.teInfinitief) +
+      escapeHtml(pp.zuInfinitiv) +
       "</span></div>" +
-      '<div class="stam-cell"><span class="stam-label">Stam (ik-vorm)</span><span class="stam-value">' +
-      escapeHtml(pp.stam) +
-      '</span><span class="stam-sub">present singular stem</span></div>' +
-      '<div class="stam-cell"><span class="stam-label">O.V.T. (Simple Past)</span><span class="stam-value">' +
-      escapeHtml(pp.ovtSg) +
-      '</span><span class="stam-sub">pl: ' +
-      escapeHtml(pp.ovtPl) +
+      '<div class="stam-cell"><span class="stam-label">Präsens (er/sie/es)</span><span class="stam-value">' +
+      escapeHtml(pp.praesEr) +
+      '</span><span class="stam-sub">' +
+      (verb.vowelChange ? "change: " + escapeHtml(verb.vowelChange) : "3rd person singular") +
       "</span></div>" +
-      '<div class="stam-cell"><span class="stam-label">Voltooid deelwoord</span><span class="stam-value">' +
-      escapeHtml(pp.voltooidDeelwoord) +
+      '<div class="stam-cell"><span class="stam-label">Präteritum</span><span class="stam-value">' +
+      escapeHtml(pp.praetEr) +
+      '</span><span class="stam-sub">simple past (er/sie/es)</span></div>' +
+      '<div class="stam-cell"><span class="stam-label">Partizip II</span><span class="stam-value">' +
+      escapeHtml(pp.partizip2) +
       '</span><span class="stam-sub">past participle</span></div>' +
-      '<div class="stam-cell"><span class="stam-label">Hulpwerkwoord</span><span class="stam-value">' +
-      escapeHtml(pp.hulpwerkwoord) +
+      '<div class="stam-cell"><span class="stam-label">Hilfsverb</span><span class="stam-value">' +
+      escapeHtml(pp.hilfsverb) +
       '</span><span class="stam-sub">' +
-      (verb.aux === "both" ? "active: " + data.activeAux : "perfect auxiliary") +
+      (verb.aux === "both" ? "active: " + data.activeAux : "Perfekt auxiliary") +
       "</span></div>";
 
     // 3. Grammar Notes
@@ -640,12 +656,12 @@
               "</span></div>"
           )
           .join("") +
-        '<button type="button" class="grammar-guide-link" id="openGuideForVerbBtn">Explore this rule in the Visual Grammar Guide →</button>';
+        '<button type="button" class="grammar-guide-link" id="openGuideForVerbBtn">Analyze this verb in the Visual Grammar Guide →</button>';
     } else {
       els.grammarNotes.hidden = true;
     }
 
-    // 3b. Fixed Prepositions & Often Confused With Strip (#3)
+    // 3b. Fixed Prepositions (+ Case) & Confusables
     renderLearnerMeta(verb, data);
 
     // 4. Highlight legend visibility
@@ -665,7 +681,7 @@
       renderCardsView(filteredTenses);
     }
 
-    // 5b. Real-Life Word Order Patterns (#2)
+    // 5b. Real-Life Word Order Patterns (Satzbau)
     renderWordOrderPatterns(verb, data);
 
     // 6. Extra Forms & Context Examples
@@ -674,10 +690,10 @@
 
   function renderCardsView(tenses) {
     const phases = [
-      { id: "past", title: "Past · Verleden Tijd" },
-      { id: "present", title: "Present · Tegenwoordige Tijd" },
-      { id: "future", title: "Future · Toekomende Tijd" },
-      { id: "conditional", title: "Conditional · Verleden Toekomende Tijd" }
+      { id: "past", title: "Past · Vergangenheit" },
+      { id: "present", title: "Present · Gegenwart & Spoken Past" },
+      { id: "future", title: "Future · Zukunft" },
+      { id: "conditional", title: "Konjunktiv II · Conditional & Politeness" }
     ];
 
     const speakerSvg =
@@ -716,47 +732,42 @@
           "</span>" +
           "</div>" +
           '<div class="tense-dutch-name">' +
-          escapeHtml(tense.dutchName) +
+          escapeHtml(tense.germanName) +
           "</div>" +
           '<div class="tense-formula">' +
           escapeHtml(tense.formula) +
           "</div>" +
           "</div>";
 
-        if (tense.disabled) {
+        html += '<div class="conj-rows">';
+        tense.rows.forEach((row) => {
+          const spokenPron = row.pronoun.label.split(" / ")[0];
+          const spokenPhrase = spokenPron + " " + row.text.split(" / ")[0];
+          const altHtml =
+            state.showKonjAlt && row.altKonj2
+              ? '<span class="konj-alt-hint" title="Direct synthetic Konjunktiv II">also: ' +
+                escapeHtml(row.altKonj2) +
+                "</span>"
+              : "";
           html +=
-            '<div class="tense-disabled-msg">Not used for <strong>zullen</strong>, because <em>zullen</em> is itself the auxiliary that builds future &amp; conditional tenses.</div>';
-        } else {
-          html += '<div class="conj-rows">';
-          tense.rows.forEach((row) => {
-            const spokenPhrase = row.pronoun.label.split(" / ")[0] + " " + row.text.split(" / ")[0];
-            const invHtml =
-              state.showInversion && row.inversion
-                ? '<span class="conj-inversion" title="Question / inversion order">' +
-                  escapeHtml(row.inversion) +
-                  "</span>"
-                : "";
-            html +=
-              '<div class="conj-row" data-speak="' +
-              escapeHtml(spokenPhrase) +
-              '" title="Click to hear pronunciation">' +
-              '<span class="conj-pronoun">' +
-              escapeHtml(row.pronoun.label) +
-              "</span>" +
-              '<div class="conj-form-col">' +
-              '<span class="conj-form">' +
-              renderSegmentsHtml(row.segments) +
-              "</span>" +
-              invHtml +
-              "</div>" +
-              '<span class="row-speak-hint">' +
-              speakerSvg +
-              "</span>" +
-              "</div>";
-          });
-          html += "</div>";
-        }
-        html += "</article>";
+            '<div class="conj-row" data-speak="' +
+            escapeHtml(spokenPhrase) +
+            '" title="Click to hear German pronunciation">' +
+            '<span class="conj-pronoun">' +
+            escapeHtml(row.pronoun.label) +
+            "</span>" +
+            '<div class="conj-form-col">' +
+            '<span class="conj-form">' +
+            renderSegmentsHtml(row.segments) +
+            "</span>" +
+            altHtml +
+            "</div>" +
+            '<span class="row-speak-hint">' +
+            speakerSvg +
+            "</span>" +
+            "</div>";
+        });
+        html += "</div></article>";
       });
       html += "</div></section>";
     });
@@ -765,15 +776,8 @@
   }
 
   function renderMatrixView(tenses) {
-    const activeTenses = tenses.filter((t) => !t.disabled);
-    if (activeTenses.length === 0) {
-      els.tensesContainer.innerHTML =
-        '<div class="empty-state">No compound forms apply to <strong>zullen</strong> in this filter. Switch to <em>All Tenses</em> or <em>Present / Past</em>.</div>';
-      return;
-    }
-
     let html = '<div class="matrix-wrap"><table class="matrix-table"><thead><tr><th>Pronoun</th>';
-    activeTenses.forEach((t) => {
+    tenses.forEach((t) => {
       html +=
         '<th><span class="matrix-th-code">' +
         escapeHtml(t.code) +
@@ -785,19 +789,19 @@
 
     C.PRONOUNS.forEach((p, rowIdx) => {
       html += '<tr><td class="matrix-pronoun-cell">' + escapeHtml(p.label) + "</td>";
-      activeTenses.forEach((t) => {
+      tenses.forEach((t) => {
         const row = t.rows[rowIdx];
         const spokenPhrase = p.label.split(" / ")[0] + " " + row.text.split(" / ")[0];
-        const invHtml =
-          state.showInversion && row.inversion
-            ? '<div style="margin-top:4px"><span class="conj-inversion">' + escapeHtml(row.inversion) + "</span></div>"
+        const altHtml =
+          state.showKonjAlt && row.altKonj2
+            ? '<div class="konj-alt-hint">' + escapeHtml(row.altKonj2) + "</div>"
             : "";
         html +=
           '<td class="matrix-cell" data-speak="' +
           escapeHtml(spokenPhrase) +
           '" title="Click to hear">' +
           renderSegmentsHtml(row.segments) +
-          invHtml +
+          altHtml +
           "</td>";
       });
       html += "</tr>";
@@ -823,27 +827,29 @@
     if (preps.length > 0) {
       els.prepositionsCard.hidden = false;
       els.prepositionsCard.innerHTML =
-        '<div class="meta-card-head"><h3 class="meta-card-title">Common Prepositions</h3><span class="extra-card-sub">Click to listen</span></div>' +
+        '<div class="meta-card-head"><h3 class="meta-card-title">Common Prepositions (+ Case)</h3><span class="extra-card-sub">Click to listen</span></div>' +
         '<div class="prep-list">' +
         preps
           .map(
             (p) =>
               '<div class="prep-row" data-speak="' +
               escapeHtml(p.ex) +
-              '" title="Click to hear Dutch example">' +
+              '" title="Click to hear German example">' +
               '<div class="prep-top">' +
               '<span class="prep-combo">' +
-              escapeHtml(data.principalParts.infinitief) +
+              escapeHtml(data.principalParts.infinitief || data.principalParts.infinitiv) +
               ' <span class="prep-badge">' +
               escapeHtml(p.prep) +
-              "</span></span>" +
+              "</span>" +
+              (p.kase ? '<span class="prep-case-tag">+ ' + escapeHtml(p.kase) + "</span>" : "") +
+              "</span>" +
               '<span class="prep-en">— ' +
               escapeHtml(p.en) +
               "</span>" +
               "</div>" +
-              '<span class="prep-ex">“' +
+              '<span class="prep-ex">„' +
               escapeHtml(p.ex) +
-              "”</span>" +
+              "“</span>" +
               "</div>"
           )
           .join("") +
@@ -907,7 +913,7 @@
         return (
           '<article class="wo-card" data-speak="' +
           escapeHtml(pat.text.replace(/^…\s*/, "")) +
-          '" title="Click to hear in Dutch">' +
+          '" title="Click to hear in German">' +
           '<div class="wo-top">' +
           '<span class="wo-kind">' +
           escapeHtml(pat.kind) +
@@ -928,128 +934,63 @@
       .join("");
   }
 
-  function renderKofschipAnalyzer(rawInput) {
-    if (!EXTRAS || !els.kofResult) return;
-    const res = EXTRAS.analyzeKofschip(rawInput, VERB_BY_INF);
+  function renderPartizipAnalyzer(rawInput) {
+    if (!EXTRAS || !els.ppResult) return;
+    const res = EXTRAS.analyzePartizip(rawInput, VERB_BY_INF);
     if (!res) {
-      els.kofResult.innerHTML = '<div class="kof-verdict">Type any Dutch infinitive above (e.g. <strong>werken</strong>, <strong>leven</strong>, <strong>reizen</strong>) to see the rule step by step.</div>';
+      els.ppResult.innerHTML =
+        '<div class="kof-verdict">Type any German infinitive above (e.g. <strong>arbeiten</strong>, <strong>studieren</strong>, <strong>aufmachen</strong>, <strong>bezahlen</strong>) to see its Partizip II built step by step.</div>';
       return;
     }
     if (res.error) {
-      els.kofResult.innerHTML = '<div class="kof-verdict">' + escapeHtml(res.error) + "</div>";
+      els.ppResult.innerHTML = '<div class="kof-verdict">' + escapeHtml(res.error) + "</div>";
       return;
     }
 
-    const tiles = [
-      { ch: "t", c: true },
-      { ch: "e", c: false },
-      { ch: "x", c: true },
-      { ch: "f", c: true },
-      { ch: "o", c: false },
-      { ch: "k", c: true },
-      { ch: "s", c: true },
-      { ch: "ch", c: true },
-      { ch: "a", c: false },
-      { ch: "a", c: false },
-      { ch: "p", c: true }
-    ];
-
-    const stemPrefix = res.rawStem.slice(0, res.rawStem.length - res.lastSound.length);
-    const tileHtml = tiles
-      .map((tile) => {
-        const isHit = tile.c && tile.ch === res.lastSound;
-        return (
-          '<span class="kof-tile ' +
-          (tile.c ? "is-consonant" : "is-vowel") +
-          (isHit ? " is-hit" : "") +
-          '">' +
-          tile.ch +
-          "</span>"
-        );
-      })
-      .join("");
-
     let verdictClass = "kof-verdict";
-    let verdictHtml = "";
-
-    if (!res.isWeak && !res.isMixed) {
+    if (res.verb.type === "strong" || res.verb.type === "irregular" || res.verb.type === "mixed") {
       verdictClass += " is-strong";
-      verdictHtml =
-        "<strong>Heads up — '" +
-        escapeHtml(res.verb.inf) +
-        "' is a " +
-        escapeHtml(res.verb.type) +
-        " verb!</strong> The <em>'t ex-fokschaap</em> rule only applies to regular (weak) verbs. Strong/irregular verbs change their vowel instead: <strong>" +
-        escapeHtml(res.ovtSg + " / " + res.ovtPl) +
-        "</strong> → <strong>" +
-        escapeHtml(res.pp) +
-        '</strong>. <button type="button" class="grammar-guide-link" data-jump-verb="' +
-        escapeHtml(res.verb.inf) +
-        '" style="margin-left:6px">Open full table →</button>';
-    } else {
-      if (res.inKofschip) verdictClass += " is-hit";
-      const suffixText = res.inKofschip ? "-te / -ten / -t" : "-de / -den / -d";
-      const devoiceTip = res.devoiced
-        ? " <strong>Watch out!</strong> Even though the present ik-form changes to <code>" +
-          escapeHtml(res.conj.stem) +
-          "</code>, you ALWAYS test the raw infinitive letter <code>" +
-          escapeHtml(res.lastSound) +
-          "</code> — that's why it stays <strong>" +
-          escapeHtml(res.ovtSg) +
-          "</strong> and <strong>" +
-          escapeHtml(res.pp) +
-          "</strong>!"
-        : "";
-      const mixedTip = res.isMixed
-        ? " (Note: '" +
-          escapeHtml(res.verb.inf) +
-          "' is a mixed verb — its past tense follows this rule, while its participle is strong: <strong>" +
-          escapeHtml(res.pp) +
-          "</strong>.)"
-        : "";
-
-      verdictHtml =
-        "<strong>" +
-        (res.inKofschip ? "✓ Match!" : "✗ Not in 't ex-fokschaap") +
-        "</strong> The raw stem ends in <strong>'" +
-        escapeHtml(res.lastSound) +
-        "'</strong> → use <strong>" +
-        suffixText +
-        "</strong>: <strong>" +
-        escapeHtml(res.ovtSg + " / " + res.ovtPl) +
-        "</strong> and <strong>" +
-        escapeHtml(res.pp) +
-        "</strong>." +
-        devoiceTip +
-        mixedTip;
+    } else if (res.prefixTag === "no-ge") {
+      verdictClass += " is-hit";
     }
 
-    els.kofResult.innerHTML =
+    const prefixSummary =
+      res.prefixTag === "front-ge"
+        ? "ge- + stem"
+        : res.prefixTag === "insert-ge"
+        ? res.sep + " + ge + stem"
+        : "No ge-!";
+
+    els.ppResult.innerHTML =
       '<div class="kof-steps-row">' +
-      '<div class="kof-step-box"><span class="kof-step-label">1. Infinitive (base)</span><span class="kof-step-val">' +
-      escapeHtml(res.baseInf) +
+      '<div class="kof-step-box"><span class="kof-step-label">1. Prefix &amp; -ieren Check</span><span class="kof-step-val">' +
+      escapeHtml(prefixSummary) +
       "</span></div>" +
-      '<div class="kof-step-box"><span class="kof-step-label">2. Drop -en → Check last letter</span><span class="kof-step-val">' +
-      escapeHtml(stemPrefix) +
-      '<span class="kof-letter-box' +
-      (res.inKofschip ? "" : " is-miss") +
-      '">' +
-      escapeHtml(res.lastSound) +
-      "</span></span></div>" +
-      '<div class="kof-step-box"><span class="kof-step-label">3. Past &amp; Participle</span><span class="kof-step-val">' +
-      escapeHtml(res.ovtSg) +
-      " · " +
+      '<div class="kof-step-box"><span class="kof-step-label">2. Partizip II</span><span class="kof-step-val">' +
       escapeHtml(res.pp) +
       "</span></div>" +
-      "</div>" +
-      '<div class="kof-strip-label">Check the consonants in <strong>\'t ex-fokschaap</strong> (ignore the faded vowels):</div>' +
-      '<div class="kof-tiles">' +
-      tileHtml +
+      '<div class="kof-step-box"><span class="kof-step-label">3. Spoken Perfekt</span><span class="kof-step-val" data-guide-speak="' +
+      escapeHtml(res.perfIch) +
+      '" style="cursor:pointer" title="Click to hear">' +
+      escapeHtml(res.perfIch) +
+      "</span></div>" +
       "</div>" +
       '<div class="' +
       verdictClass +
       '">' +
-      verdictHtml +
+      "<strong>" +
+      escapeHtml(res.verb.inf) +
+      "</strong> (" +
+      escapeHtml(typeLabel(res.verb.type)) +
+      ", auxiliary: <strong>" +
+      escapeHtml(res.activeAux) +
+      "</strong>): " +
+      escapeHtml(res.prefixRule) +
+      " · " +
+      escapeHtml(res.endingRule) +
+      '. <button type="button" class="grammar-guide-link" data-jump-verb="' +
+      escapeHtml(res.verb.inf) +
+      '" style="margin-left:6px">Open full table →</button>' +
       "</div>";
   }
 
@@ -1058,21 +999,22 @@
     const imp = data.imperative;
 
     els.extraFormsCard.innerHTML =
-      '<h3 class="extra-card-title">Imperative &amp; Non-Finite Forms <span class="extra-card-sub">Gebiedende wijs &amp; deelwoorden</span></h3>' +
+      '<h3 class="extra-card-title">Imperativ &amp; Non-Finite Forms <span class="extra-card-sub">Befehlsform &amp; Partizipien</span></h3>' +
       '<div class="extra-list">' +
-      buildExtraRow("Imperative (informal)", imp.singular) +
-      buildExtraRow("Imperative (polite u)", imp.polite) +
-      buildExtraRow("te + infinitief", pp.teInfinitief) +
-      buildExtraRow("Onvoltooid deelwoord (present part.)", pp.onvoltooidDeelwoord) +
-      buildExtraRow("Voltooid deelwoord (past part.)", pp.voltooidDeelwoord) +
+      buildExtraRow("Imperativ (du — informal)", imp.du) +
+      buildExtraRow("Imperativ (ihr — plural)", imp.ihr) +
+      buildExtraRow("Imperativ (Sie — formal)", imp.sie) +
+      buildExtraRow("zu + Infinitiv", pp.zuInfinitiv) +
+      buildExtraRow("Partizip I (present part.)", pp.partizip1) +
+      buildExtraRow("Partizip II (past part.)", pp.partizip2) +
       "</div>";
 
     const ex = data.examples;
     const exRows = [
-      { tag: "O.T.T.", text: ex.ott },
-      { tag: "O.V.T.", text: ex.ovt },
-      { tag: "V.T.T.", text: ex.vtt },
-      { tag: "Future", text: ex.fut }
+      { tag: "Präsens", text: ex.praes },
+      { tag: "Präteritum", text: ex.praet },
+      { tag: "Perfekt", text: ex.perf },
+      { tag: "Futur I", text: ex.fut }
     ].filter((r) => r.text);
 
     els.extraExamplesCard.innerHTML =
@@ -1083,7 +1025,7 @@
           (r) =>
             '<div class="example-item" data-speak="' +
             escapeHtml(r.text) +
-            '" title="Click to listen in Dutch">' +
+            '" title="Click to listen in German">' +
             '<span class="example-tag">' +
             escapeHtml(r.tag) +
             "</span>" +
@@ -1095,10 +1037,10 @@
         .join("") +
       "</div>" +
       '<div class="future-usage-note">' +
-      '<div class="future-note-title">Good to know about talking about the future</div>' +
+      '<div class="future-note-title">Good to know about spoken German tenses</div>' +
       '<ol class="future-note-list">' +
-      '<li>Usually in Dutch, the <strong>present simple (O.T.T.)</strong> is used in a sentence about the future — e.g. <span class="future-note-ex" data-speak="Volgend jaar spreek jij vloeiend Nederlands." title="Click to listen">Volgend jaar spreek jij vloeiend Nederlands.</span></li>' +
-      '<li>Sometimes <strong>gaan</strong> is used instead, which is more colloquial than <em>zullen</em> — e.g. <span class="future-note-ex" data-speak="Jij gaat binnen een jaar vloeiend Nederlands spreken." title="Click to listen">Jij gaat binnen een jaar vloeiend Nederlands spreken.</span></li>' +
+      '<li>For the <strong>past</strong>, everyday spoken German uses <strong>Perfekt</strong> (e.g. <span class="future-note-ex" data-speak="Ich habe gestern Deutsch gelernt." title="Click to listen">Ich habe gestern Deutsch gelernt.</span>) — EXCEPT for <code>sein</code>, <code>haben</code>, and modals, which prefer <strong>Präteritum</strong> (<em>ich war, ich hatte, ich konnte</em>).</li>' +
+      '<li>For the <strong>future</strong>, Germans usually just use <strong>Präsens + a time word</strong> — e.g. <span class="future-note-ex" data-speak="Morgen fahre ich nach Hamburg." title="Click to listen">Morgen fahre ich nach Hamburg.</span></li>' +
       "</ol>" +
       "</div>";
   }
@@ -1120,7 +1062,7 @@
   }
 
   // =========================================================================
-  // Vocabulary Lists (CEFR & Themes, de/het & Plurals)
+  // Vocabulary Lists (CEFR & Themes, der/die/das & Plurals)
   // =========================================================================
   function renderVocabThemes() {
     if (!els.vocabThemeFilters) return;
@@ -1151,6 +1093,7 @@
   function renderVocab() {
     if (!els.vocabGrid) return;
     const q = state.vocabQuery.trim().toLowerCase();
+    const qNorm = C.normalizeGerman(q);
 
     const list = VOCAB.filter((item) => {
       if (state.vocabLevel !== "all" && item.level !== state.vocabLevel) return false;
@@ -1167,18 +1110,19 @@
             " " +
             (item.plural || "") +
             " " +
-            (item.infl || "") +
-            " " +
             (item.comp || "") +
             " " +
+            (item.sup || "") +
+            " " +
             item.en).toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (!hay.includes(q) && !C.normalizeGerman(hay).includes(qNorm)) return false;
       }
       return true;
     });
 
-    const deCount = list.filter((x) => x.art === "de").length;
-    const hetCount = list.filter((x) => x.art === "het").length;
+    const derCount = list.filter((x) => x.art === "der").length;
+    const dieCount = list.filter((x) => x.art === "die").length;
+    const dasCount = list.filter((x) => x.art === "das").length;
     const adjAdvCount = list.filter((x) => !x.art).length;
     els.vocabSubtitle.textContent =
       "Showing " +
@@ -1186,10 +1130,12 @@
       " of " +
       VOCAB.length +
       " words (" +
-      deCount +
-      " de · " +
-      hetCount +
-      " het · " +
+      derCount +
+      " der · " +
+      dieCount +
+      " die · " +
+      dasCount +
+      " das · " +
       adjAdvCount +
       " adj/adv).";
 
@@ -1229,9 +1175,8 @@
               escapeHtml(item.pluralNote || "singular only") +
               "</span>";
         } else if (badgeKind === "adj") {
-          bottomLabel = "Forms";
+          bottomLabel = "Comparison";
           const parts = [];
-          if (item.infl) parts.push(item.infl);
           if (item.comp) parts.push(item.comp);
           if (item.sup) parts.push(item.sup);
           bottomValHtml =
@@ -1251,7 +1196,7 @@
           (isNoun ? "true" : "false") +
           '" data-vocab-speak="' +
           escapeHtml(speakText) +
-          '" title="Click to hear Dutch pronunciation">' +
+          '" title="Click to hear German pronunciation">' +
           '<div class="vocab-card-top">' +
           '<div class="vocab-word-line">' +
           '<span class="vocab-art-badge is-' +
@@ -1278,7 +1223,7 @@
           "</div>" +
           '<div class="vocab-card-meta">' +
           "<span>" +
-          escapeHtml(themeObj ? themeObj.label + " · " + themeObj.nl : item.theme) +
+          escapeHtml(themeObj ? themeObj.label + " · " + themeObj.de : item.theme) +
           "</span>" +
           "</div>" +
           "</article>"
@@ -1320,6 +1265,7 @@
   function renderLibrary() {
     const f = state.libraryFilter;
     const q = state.libraryQuery.trim().toLowerCase();
+    const qNorm = C.normalizeGerman(q);
 
     let list = VERBS.filter((v) => {
       if (f === "saved") return state.saved.includes(v.inf);
@@ -1329,16 +1275,22 @@
       if (f === "weak") return v.type === "weak";
       if (f === "sep") return Boolean(v.sep);
       if (f === "refl") return Boolean(v.refl);
-      if (f === "zijn") return v.aux === "zijn" || v.aux === "both";
+      if (f === "sein") return v.aux === "sein" || v.aux === "both";
+      if (f === "dat") return v.gov === "Dat";
       return true;
     });
 
     if (q) {
-      list = list.filter((v) => v.inf.toLowerCase().includes(q) || v.en.toLowerCase().includes(q));
+      list = list.filter(
+        (v) =>
+          v.inf.toLowerCase().includes(q) ||
+          C.normalizeGerman(v.inf).includes(qNorm) ||
+          v.en.toLowerCase().includes(q)
+      );
     }
 
     els.librarySubtitle.textContent =
-      "Showing " + list.length + " of " + VERBS.length + " curated Dutch verbs.";
+      "Showing " + list.length + " of " + VERBS.length + " curated German verbs.";
 
     if (list.length === 0) {
       els.libraryGrid.innerHTML =
@@ -1370,7 +1322,7 @@
           escapeHtml(v.en) +
           "</span>" +
           '<span class="lib-parts">' +
-          escapeHtml(pp.stam + " · " + pp.ovtSg + " · " + pp.voltooidDeelwoord) +
+          escapeHtml(pp.praesEr + " · " + pp.praetEr + " · " + pp.partizip2) +
           "</span>" +
           "</button>"
         );
@@ -1383,10 +1335,11 @@
   // =========================================================================
   function getDrillPool() {
     const mode = els.drillPoolSelect.value;
-    let pool = VERBS.filter((v) => !v.noCompound && !v.impersonal);
+    let pool = VERBS.filter((v) => !v.impersonal);
     if (mode === "a1a2") pool = pool.filter((v) => v.level === "A1" || v.level === "A2");
     else if (mode === "strong") pool = pool.filter((v) => v.type === "strong" || v.type === "irregular" || v.type === "mixed");
     else if (mode === "sep") pool = pool.filter((v) => Boolean(v.sep));
+    else if (mode === "dat") pool = pool.filter((v) => v.gov === "Dat");
     else if (mode === "saved") {
       const savedPool = pool.filter((v) => state.saved.includes(v.inf));
       if (savedPool.length > 0) pool = savedPool;
@@ -1396,8 +1349,8 @@
 
   function getDrillTenseIds() {
     const t = els.drillTenseSelect.value;
-    if (t === "core") return ["ott", "ovt", "vtt", "ottt"];
-    if (t === "all8") return ["vvt", "ovt", "vtt", "ott", "ottt", "vttt", "ovtt", "vvtt"];
+    if (t === "core") return ["praes", "praet", "perf", "konj2"];
+    if (t === "all8") return ["plusq", "praet", "perf", "praes", "fut1", "fut2", "konj2", "konj2perf"];
     return [t];
   }
 
@@ -1410,28 +1363,10 @@
     const tense = conj.tenses.find((t) => t.id === tenseId);
     const row = tense.rows[Math.floor(Math.random() * tense.rows.length)];
 
-    // Accept variants separated by " / " (e.g. "kunt / kan") and also accept both V.T.T.T./V.V.T.T. word orders
     const accepted = new Set();
-    const rawVariants = row.text.split(" / ").map((s) => s.trim().toLowerCase());
-    rawVariants.forEach((x) => accepted.add(x));
-    if (row.text.includes(" / ")) {
-      // Handle e.g. "zult / zal werken" -> ["zult werken", "zal werken"]
-      const m = row.text.match(/^([^/]+?)\s*\/\s*(\S+)(.*)$/);
-      if (m) {
-        accepted.add((m[1].trim() + m[3]).trim().toLowerCase());
-        accepted.add((m[2].trim() + m[3]).trim().toLowerCase());
-      }
-    }
-    // For V.T.T.T. / V.V.T.T. also allow participle-before-aux order (e.g. "zal gewerkt hebben")
-    if ((tenseId === "vttt" || tenseId === "vvtt") && conj.principalParts.voltooidDeelwoord !== "—") {
-      const auxInf = conj.activeAux;
-      const pp = conj.principalParts.voltooidDeelwoord;
-      const needle = " " + auxInf + " " + pp;
-      Array.from(accepted).forEach((ans) => {
-        if (ans.endsWith(needle)) {
-          accepted.add(ans.slice(0, -needle.length) + " " + pp + " " + auxInf);
-        }
-      });
+    accepted.add(row.text.trim().toLowerCase());
+    if (row.altKonj2) {
+      accepted.add(row.altKonj2.trim().toLowerCase());
     }
 
     state.drill.current = {
@@ -1443,7 +1378,7 @@
     };
     state.drill.answered = false;
 
-    els.drillTenseBadge.textContent = tense.code + " · " + tense.dutchName;
+    els.drillTenseBadge.textContent = tense.code;
     els.drillTenseEn.textContent = tense.englishName;
     els.drillInfinitive.innerHTML = formatSplitInf(conj.displaySplit, "");
     els.drillMeaning.textContent = verb.en;
@@ -1474,7 +1409,7 @@
       state.drill.streak += 1;
       els.drillFeedback.className = "drill-feedback is-correct";
       els.drillFeedback.innerHTML =
-        "✓ Correct! <strong>" +
+        "✓ Richtig! <strong>" +
         escapeHtml(cur.row.pronoun.label.split(" / ")[0] + " " + cur.displayAnswer) +
         "</strong> — press Enter for the next verb.";
     } else {
@@ -1502,13 +1437,11 @@
   }
 
   function bindEvents() {
-    // Nav tabs & brand
     els.brandBtn.addEventListener("click", () => switchView("conjugator"));
     els.navTabs.forEach((tab) => {
       tab.addEventListener("click", () => switchView(tab.dataset.view));
     });
 
-    // Random verb & Theme
     els.randomVerbBtn.addEventListener("click", () => {
       const rand = VERBS[Math.floor(Math.random() * VERBS.length)];
       selectVerb(rand, { updateInput: false });
@@ -1520,10 +1453,7 @@
     els.themeToggleBtn.addEventListener("click", toggleTheme);
 
     // Search input & top-down dropdown
-    els.searchInput.addEventListener("focus", () => {
-      openDropdown();
-    });
-
+    els.searchInput.addEventListener("focus", () => openDropdown());
     els.searchInput.addEventListener("input", () => {
       syncSearchClearBtn();
       openDropdown();
@@ -1558,7 +1488,6 @@
       openDropdown();
     });
 
-    // Click / hover inside dropdown
     els.suggestionsMenu.addEventListener("mousedown", (e) => {
       const li = e.target.closest(".suggestion-item");
       if (!li) return;
@@ -1575,14 +1504,12 @@
       }
     });
 
-    // Close dropdown on outside click
     document.addEventListener("click", (e) => {
       if (state.dropdownOpen && !els.searchBoxWrap.contains(e.target)) {
         closeDropdown();
       }
     });
 
-    // Global keyboard shortcut: "/" to focus search
     document.addEventListener("keydown", (e) => {
       if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "SELECT") {
         e.preventDefault();
@@ -1592,7 +1519,6 @@
       }
     });
 
-    // Quick chips
     els.quickChipsBar.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-quick-verb]");
       if (!btn) return;
@@ -1604,10 +1530,9 @@
       }
     });
 
-    // Hero buttons
     els.speakVerbBtn.addEventListener("click", () => {
       const conj = C.conjugate(state.currentVerb);
-      speakDutch(conj.principalParts.infinitief);
+      speakGerman(conj.principalParts.infinitiv);
     });
 
     els.auxSwitcher.addEventListener("click", (e) => {
@@ -1623,28 +1548,25 @@
       const conj = C.conjugate(state.currentVerb, { aux: state.selectedAux });
       const pp = conj.principalParts;
       const line =
-        pp.infinitief +
+        pp.infinitiv +
         " (" +
         state.currentVerb.en +
-        ") — stam: " +
-        pp.stam +
-        " | O.V.T.: " +
-        pp.ovtSg +
-        " / " +
-        pp.ovtPl +
-        " | V.D.: " +
-        pp.voltooidDeelwoord +
+        ") — Präsens: " +
+        pp.praesEr +
+        " | Präteritum: " +
+        pp.praetEr +
+        " | Partizip II: " +
+        pp.partizip2 +
         " (" +
-        pp.hulpwerkwoord +
+        pp.hilfsverb +
         ")";
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(line).then(() => showToast("Copied principal parts to clipboard"));
+        navigator.clipboard.writeText(line).then(() => showToast("Copied Stammformen to clipboard"));
       } else {
         showToast(line);
       }
     });
 
-    // Timeline filter pills
     els.tlPills.forEach((pill) => {
       pill.addEventListener("click", () => {
         state.tenseGroup = pill.dataset.group;
@@ -1657,13 +1579,12 @@
       });
     });
 
-    // Learner toggles
-    els.toggleInversion.checked = state.showInversion;
+    els.toggleKonjAlt.checked = state.showKonjAlt;
     els.toggleHighlight.checked = state.highlightParts;
     els.layoutBtns.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.layout === state.layout));
 
-    els.toggleInversion.addEventListener("change", () => {
-      state.showInversion = els.toggleInversion.checked;
+    els.toggleKonjAlt.addEventListener("change", () => {
+      state.showKonjAlt = els.toggleKonjAlt.checked;
       savePrefs();
       renderConjugationView();
     });
@@ -1686,7 +1607,7 @@
     // Click-to-pronounce & jump links delegated on verbStage
     document.getElementById("verbStage").addEventListener("click", (e) => {
       if (e.target.closest("#openGuideForVerbBtn")) {
-        els.kofInput.value = state.currentVerb ? state.currentVerb.inf : "werken";
+        els.ppInput.value = state.currentVerb ? state.currentVerb.inf : "arbeiten";
         switchView("guide");
         return;
       }
@@ -1698,23 +1619,21 @@
       }
       const speakTarget = e.target.closest("[data-speak]");
       if (!speakTarget) return;
-      speakDutch(speakTarget.dataset.speak, speakTarget);
+      speakGerman(speakTarget.dataset.speak, speakTarget);
     });
 
-    // Grammar Guide interactions (#4)
-    els.kofInput.addEventListener("input", () => {
-      renderKofschipAnalyzer(els.kofInput.value);
+    // Grammar Guide interactions
+    els.ppInput.addEventListener("input", () => renderPartizipAnalyzer(els.ppInput.value));
+    els.ppUseCurrentBtn.addEventListener("click", () => {
+      const inf = state.currentVerb ? state.currentVerb.inf : "arbeiten";
+      els.ppInput.value = inf;
+      renderPartizipAnalyzer(inf);
     });
-    els.kofUseCurrentBtn.addEventListener("click", () => {
-      const inf = state.currentVerb ? state.currentVerb.inf : "werken";
-      els.kofInput.value = inf;
-      renderKofschipAnalyzer(inf);
-    });
-    els.kofSamples.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-kof-sample]");
+    els.ppSamples.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pp-sample]");
       if (!btn) return;
-      els.kofInput.value = btn.dataset.kofSample;
-      renderKofschipAnalyzer(btn.dataset.kofSample);
+      els.ppInput.value = btn.dataset.ppSample;
+      renderPartizipAnalyzer(btn.dataset.ppSample);
     });
     els.views.guide.addEventListener("click", (e) => {
       const jumpBtn = e.target.closest("[data-jump-verb]");
@@ -1724,9 +1643,7 @@
         return;
       }
       const speakEl = e.target.closest("[data-guide-speak]");
-      if (speakEl) {
-        speakDutch(speakEl.dataset.guideSpeak, speakEl);
-      }
+      if (speakEl) speakGerman(speakEl.dataset.guideSpeak, speakEl);
     });
 
     // Vocabulary controls
@@ -1780,7 +1697,7 @@
         card.classList.toggle("is-revealed");
       }
       if (card.dataset.vocabSpeak) {
-        speakDutch(card.dataset.vocabSpeak, card);
+        speakGerman(card.dataset.vocabSpeak, card);
       }
     });
 
@@ -1811,6 +1728,18 @@
     els.drillPoolSelect.addEventListener("change", nextDrillQuestion);
     els.drillTenseSelect.addEventListener("change", nextDrillQuestion);
 
+    els.drillUmlautBar.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-insert-char]");
+      if (!btn) return;
+      const ch = btn.dataset.insertChar;
+      const input = els.drillAnswerInput;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + ch.length, start + ch.length);
+    });
+
     els.drillHintBtn.addEventListener("click", () => {
       const cur = state.drill.current;
       if (!cur) return;
@@ -1836,7 +1765,7 @@
 
   function savePrefs() {
     saveJson(STORAGE_KEYS.prefs, {
-      showInversion: state.showInversion,
+      showKonjAlt: state.showKonjAlt,
       highlightParts: state.highlightParts,
       layout: state.layout
     });

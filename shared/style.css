@@ -277,6 +277,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   color: var(--text-secondary);
+  text-decoration: none;
   font-size: 0.83rem;
   font-weight: 600;
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
@@ -2866,6 +2867,161 @@ button {
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Shared 1-Click Topbar Language Switcher
+   ========================================================================== */
+.lang-switcher {
+  position: relative;
+}
+
+.lang-switcher-btn {
+  gap: 5px;
+}
+
+.lang-switcher-code {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lang-chevron {
+  width: 13px !important;
+  height: 13px !important;
+  opacity: 0.7;
+  transition: transform 0.16s ease;
+}
+
+.lang-switcher.is-open .lang-chevron {
+  transform: rotate(180deg);
+}
+
+.lang-switcher.is-open .lang-switcher-btn {
+  border-color: var(--primary);
+  color: var(--text);
+  background: var(--surface-elevated);
+}
+
+.lang-switcher-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 224px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-dropdown);
+  padding: 6px;
+  z-index: 80;
+}
+
+.lang-menu-header {
+  padding: 5px 10px 6px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.lang-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lang-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text);
+  transition: background 0.12s ease;
+}
+
+.lang-menu-item:hover {
+  background: var(--bg-subtle);
+}
+
+.lang-menu-item.is-current {
+  background: var(--primary-soft);
+}
+
+.lang-menu-badge {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FBF9F6;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.lang-menu-dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.lang-menu-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  flex: 1;
+}
+
+.lang-menu-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lang-menu-app {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.lang-menu-check {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.lang-menu-arrow {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.lang-menu-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.lang-menu-hub {
+  display: block;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.lang-menu-hub:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
 }
 
 /* ==========================================================================
