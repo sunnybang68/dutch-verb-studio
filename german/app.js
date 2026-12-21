@@ -693,6 +693,7 @@
       { id: "past", title: "Past · Vergangenheit" },
       { id: "present", title: "Present · Gegenwart & Spoken Past" },
       { id: "future", title: "Future · Zukunft" },
+      { id: "subjunctive", title: "Konjunktiv I · Indirect Speech (Indirekte Rede)" },
       { id: "conditional", title: "Konjunktiv II · Conditional & Politeness" }
     ];
 
@@ -726,6 +727,7 @@
           escapeHtml(tense.code) +
           "</span>" +
           (tense.isNow ? '<span class="now-pill">Now</span>' : "") +
+          (tense.isLiterary ? '<span class="literary-pill">' + escapeHtml(tense.literaryLabel || "Literary") + "</span>" : "") +
           "</div>" +
           '<span class="tense-english">' +
           escapeHtml(tense.englishName) +
@@ -1350,7 +1352,7 @@
   function getDrillTenseIds() {
     const t = els.drillTenseSelect.value;
     if (t === "core") return ["praes", "praet", "perf", "konj2"];
-    if (t === "all8") return ["plusq", "praet", "perf", "praes", "fut1", "fut2", "konj2", "konj2perf"];
+    if (t === "all12") return ["plusq", "praet", "perf", "praes", "fut1", "fut2", "konj1praes", "konj1perf", "konj1fut1", "konj1fut2", "konj2", "konj2perf"];
     return [t];
   }
 

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="../shared/style.css?v=8" />
   <link rel="stylesheet" href="theme.css?v=1" />
   <script src="../shared/theme.js?v=1"></script>
   <script src="../shared/lang-switcher.js?v=2" defer></script>
@@ -188,7 +188,7 @@
           <div class="controls-bar">
             <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
               <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
-                All Tenses <span class="tl-count">8</span>
+                All Tenses <span class="tl-count">12</span>
               </button>
               <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
                 <span class="tl-dot"></span>Past
@@ -198,6 +198,9 @@
               </button>
               <button type="button" class="tl-pill tl-future" data-group="future" role="tab" aria-selected="false">
                 <span class="tl-dot"></span>Future
+              </button>
+              <button type="button" class="tl-pill tl-subjunctive" data-group="subjunctive" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Konjunktiv I
               </button>
               <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
                 <span class="tl-dot"></span>Konjunktiv II
@@ -612,10 +615,11 @@
               <label for="drillTenseSelect">Tenses</label>
               <select id="drillTenseSelect">
                 <option value="core">Core 4 (Präsens, Präteritum, Perfekt, Konj. II)</option>
-                <option value="all8">All 8 Tenses &amp; Konjunktiv</option>
+                <option value="all12">All 12 Tenses &amp; Konjunktiv I/II</option>
                 <option value="praes">Präsens (Present) only</option>
                 <option value="praet">Präteritum (Simple Past) only</option>
                 <option value="perf">Perfekt (Present Perfect) only</option>
+                <option value="konj1praes">Konjunktiv I Präsens only</option>
                 <option value="konj2">Konjunktiv II only</option>
               </select>
             </div>
@@ -661,9 +665,9 @@
 
   <!-- Classic script loading ensures seamless support over both file:// and http:// -->
   <script src="verbs-data.js?v=1"></script>
-  <script src="conjugator.js?v=1"></script>
+  <script src="conjugator.js?v=2"></script>
   <script src="learner-extras.js?v=1"></script>
   <script src="vocab-data.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

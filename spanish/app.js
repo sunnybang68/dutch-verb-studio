@@ -422,10 +422,11 @@
 
   function renderCardsView(tenses) {
     const phases = [
-      { id: "past", title: "Past · Pasado" },
-      { id: "present", title: "Present · Presente & Pretérito Perfecto" },
+      { id: "past", title: "Past · Pasado (Indicativo)" },
+      { id: "present", title: "Present · Presente" },
       { id: "future", title: "Future · Futuro" },
-      { id: "conditional", title: "Conditional & Subjunctive · Condicional & Subjuntivo" }
+      { id: "conditional", title: "Condicional · Conditional" },
+      { id: "subjunctive", title: "Subjuntivo · All 6 Subjunctive Tenses" }
     ];
     const speakerSvg = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3.5L11 16V4L6.5 8H3Z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5"/></svg>';
     let html = "";
@@ -442,13 +443,14 @@
           '<article class="tense-card group-' + tense.group + (tense.isNow ? " is-now" : "") + '">' +
           '<div class="tense-card-head"><div class="tense-head-top"><div class="tense-code-wrap"><span class="tense-code">' +
           escapeHtml(tense.code) + "</span>" + (tense.isNow ? '<span class="now-pill">Now</span>' : "") +
+          (tense.isLiterary ? '<span class="literary-pill">' + escapeHtml(tense.literaryLabel || "Literary") + "</span>" : "") +
           '</div><span class="tense-english">' + escapeHtml(tense.englishName) + '</span></div>' +
           '<div class="tense-dutch-name">' + escapeHtml(tense.spanishName) + '</div>' +
           '<div class="tense-formula">' + escapeHtml(tense.formula) + '</div></div><div class="conj-rows">';
         visibleRows(tense.rows).forEach((row) => {
           const spokenPron = row.pronoun.label.split(" / ")[0];
-          const spoken = (tense.id === "subj" ? "que " : "") + spokenPron + " " + row.text.split(" / ")[0];
-          const dispPron = tense.id === "subj" ? "que " + row.pronoun.label : row.pronoun.label;
+          const spoken = (tense.isSubj ? "que " : "") + spokenPron + " " + row.text.split(" / ")[0];
+          const dispPron = tense.isSubj ? "que " + row.pronoun.label : row.pronoun.label;
           html +=
             '<div class="conj-row" data-speak="' + escapeHtml(spoken) + '" title="Click to hear Spanish pronunciation">' +
             '<span class="conj-pronoun">' + escapeHtml(dispPron) + '</span>' +
@@ -709,7 +711,8 @@
   function getDrillTenseIds() {
     const t = els.drillTenseSelect.value;
     if (t === "core") return ["pres", "pret", "imp", "subj"];
-    if (t === "all8") return ["pret", "imp", "perf", "pres", "fut", "fp", "cond", "subj"];
+    if (t === "everyday") return ["pret", "imp", "perf", "plusc", "pres", "fp", "fut", "futperf", "cond", "condcomp", "subj", "subjimp", "subjperf", "subjplusc"];
+    if (t === "all17") return ["pret", "imp", "perf", "plusc", "pretant", "pres", "fp", "fut", "futperf", "cond", "condcomp", "subj", "subjimp", "subjperf", "subjplusc", "subjfut", "subjfutperf"];
     return [t];
   }
 
@@ -723,7 +726,21 @@
     const rows = visibleRows(tense.rows);
     const row = rows[Math.floor(Math.random() * rows.length)];
 
-    const accepted = new Set([row.text.trim().toLowerCase()]);
+    // Accept both -ra and -se variants for Imperfecto / Pluscuamperfecto de subjuntivo!
+    const accepted = new Set();
+    const rawText = row.text.trim().toLowerCase();
+    accepted.add(rawText);
+    if (rawText.includes(" / ")) {
+      const m = rawText.match(/^((?:me|te|se|nos|os)\s+)?([^/]+?)\s*\/\s*(\S+)(.*)$/);
+      if (m) {
+        const reflP = m[1] || "";
+        const tail = m[4] || "";
+        accepted.add((reflP + m[2].trim() + tail).trim());
+        accepted.add((reflP + m[3].trim() + tail).trim());
+      } else {
+        rawText.split(" / ").forEach((v) => accepted.add(v.trim()));
+      }
+    }
     state.drill.current = { verb, tense, row, accepted, displayAnswer: row.text };
     state.drill.answered = false;
 
@@ -731,7 +748,7 @@
     els.drillTenseEn.textContent = tense.englishName;
     els.drillInfinitive.textContent = verb.inf;
     els.drillMeaning.textContent = verb.en;
-    els.drillPronoun.textContent = (tense.id === "subj" ? "que " : "") + row.pronoun.label.split(" / ")[0];
+    els.drillPronoun.textContent = (tense.isSubj ? "que " : "") + row.pronoun.label.split(" / ")[0];
     els.drillAnswerInput.value = "";
     els.drillFeedback.hidden = true;
     els.drillFeedback.className = "drill-feedback";
@@ -748,7 +765,7 @@
 
     state.drill.answered = true;
     state.drill.total += 1;
-    const pron = (cur.tense.id === "subj" ? "que " : "") + cur.row.pronoun.label.split(" / ")[0];
+    const pron = (cur.tense.isSubj ? "que " : "") + cur.row.pronoun.label.split(" / ")[0];
     if (cur.accepted.has(userVal)) {
       state.drill.correct += 1;
       state.drill.streak += 1;

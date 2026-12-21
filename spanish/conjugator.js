@@ -26,7 +26,16 @@
     { id: "ellos", label: "ellos / ellas / ustedes", en: "they / you (pl)", refl: "se", num: "pl" }
   ];
 
-  const HABER_PRES = { yo: "he", tu: "has", el: "ha", nos: "hemos", vos: "habéis", ellos: "han" };
+  const HABER = {
+    pres: { yo: "he", tu: "has", el: "ha", nos: "hemos", vos: "habéis", ellos: "han" },
+    imp: { yo: "había", tu: "habías", el: "había", nos: "habíamos", vos: "habíais", ellos: "habían" },
+    pret: { yo: "hube", tu: "hubiste", el: "hubo", nos: "hubimos", vos: "hubisteis", ellos: "hubieron" },
+    fut: { yo: "habré", tu: "habrás", el: "habrá", nos: "habremos", vos: "habréis", ellos: "habrán" },
+    cond: { yo: "habría", tu: "habrías", el: "habría", nos: "habríamos", vos: "habríais", ellos: "habrían" },
+    subjPres: { yo: "haya", tu: "hayas", el: "haya", nos: "hayamos", vos: "hayáis", ellos: "hayan" },
+    subjImp: { yo: "hubiera / hubiese", tu: "hubieras / hubieses", el: "hubiera / hubiese", nos: "hubiéramos / hubiésemos", vos: "hubierais / hubieseis", ellos: "hubieran / hubiesen" },
+    subjFut: { yo: "hubiere", tu: "hubieres", el: "hubiere", nos: "hubiéremos", vos: "hubiereis", ellos: "hubieren" }
+  };
   const IR_PRES = { yo: "voy", tu: "vas", el: "va", nos: "vamos", vos: "vais", ellos: "van" };
   const FUT_ENDINGS = { yo: "é", tu: "ás", el: "á", nos: "emos", vos: "éis", ellos: "án" };
   const COND_ENDINGS = { yo: "ía", tu: "ías", el: "ía", nos: "íamos", vos: "íais", ellos: "ían" };
@@ -247,6 +256,45 @@
     };
   }
 
+  function accentLastVowel(stem) {
+    const map = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+    for (let i = stem.length - 1; i >= 0; i--) {
+      const ch = stem[i];
+      if (map[ch]) return stem.slice(0, i) + map[ch] + stem.slice(i + 1);
+      if ("áéíóú".includes(ch)) return stem;
+    }
+    return stem;
+  }
+
+  // 100% regular across ALL Spanish verbs: derived from Pretérito indefinido 'ellos' minus -ron
+  function computeSubjImperfect(pret) {
+    const ellos = pret.ellos || "";
+    const base = ellos.endsWith("ron") ? ellos.slice(0, -3) : ellos;
+    const nosBase = accentLastVowel(base);
+    return {
+      yo: base + "ra / " + base + "se",
+      tu: base + "ras / " + base + "ses",
+      el: base + "ra / " + base + "se",
+      nos: nosBase + "ramos / " + nosBase + "semos",
+      vos: base + "rais / " + base + "seis",
+      ellos: base + "ran / " + base + "sen"
+    };
+  }
+
+  function computeSubjFuture(pret) {
+    const ellos = pret.ellos || "";
+    const base = ellos.endsWith("ron") ? ellos.slice(0, -3) : ellos;
+    const nosBase = accentLastVowel(base);
+    return {
+      yo: base + "re",
+      tu: base + "res",
+      el: base + "re",
+      nos: nosBase + "remos",
+      vos: base + "reis",
+      ellos: base + "ren"
+    };
+  }
+
   function computeParticipio(verb, ending, stem) {
     if (verb.pp) return verb.pp;
     if (ending === "ar") return stem + "ado";
@@ -321,6 +369,8 @@
     const pret = computePreterite(verb, baseInf, ending, stem);
     const imp = computeImperfect(verb, ending, stem);
     const subj = computeSubjunctive(verb, baseInf, ending, stem, pres);
+    const subjImp = computeSubjImperfect(pret);
+    const subjFut = computeSubjFuture(pret);
     const pp = computeParticipio(verb, ending, stem);
     const ger = computeGerundio(verb, ending, stem);
     const imperative = computeImperative(verb, baseInf, ending, pres, subj, refl);
@@ -329,7 +379,18 @@
       return PRONOUNS.map(function (p) { return rowBuilder(p); });
     }
 
-    // 1. Pretérito indefinido (Preterite)
+    function buildCompoundRows(haberKey) {
+      return buildRows(function (p) {
+        const segs = buildSegments([
+          refl ? { text: p.refl, role: "refl" } : null,
+          { text: HABER[haberKey][p.id], role: "aux" },
+          { text: pp, role: "pp" }
+        ]);
+        return { pronoun: p, text: joinSegments(segs), segments: segs };
+      });
+    }
+
+    // Past tenses (5)
     const pretRows = buildRows(function (p) {
       const form = pret[p.id];
       const verbSegs = !verb.pret && !verb.pretStem ? splitSimpleStemEnding(form, stem) : [{ text: form, role: "verb" }];
@@ -337,7 +398,6 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 2. Pretérito imperfecto (Imperfect)
     const impRows = buildRows(function (p) {
       const form = imp[p.id];
       const verbSegs = !verb.imp ? splitSimpleStemEnding(form, stem) : [{ text: form, role: "verb" }];
@@ -345,17 +405,11 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 3. Pretérito perfecto (Present Perfect)
-    const perfRows = buildRows(function (p) {
-      const segs = buildSegments([
-        refl ? { text: p.refl, role: "refl" } : null,
-        { text: HABER_PRES[p.id], role: "aux" },
-        { text: pp, role: "pp" }
-      ]);
-      return { pronoun: p, text: joinSegments(segs), segments: segs };
-    });
+    const perfRows = buildCompoundRows("pres");
+    const pluscRows = buildCompoundRows("imp");
+    const pretAntRows = buildCompoundRows("pret");
 
-    // 4. Presente (Simple Present)
+    // Present (1)
     const presRows = buildRows(function (p) {
       const form = pres[p.id];
       const verbSegs = !verb.pres && !verb.stemChange && !verb.yo ? splitSimpleStemEnding(form, stem) : [{ text: form, role: "verb" }];
@@ -363,7 +417,7 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 5. Futuro simple
+    // Future (3)
     const futRows = buildRows(function (p) {
       const verbSegs = [
         { text: futStem, role: "stem", glue: true },
@@ -373,7 +427,6 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 6. Futuro próximo (ir a + infinitivo)
     const fpRows = buildRows(function (p) {
       const segs = buildSegments([
         refl ? { text: p.refl, role: "refl" } : null,
@@ -383,7 +436,9 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 7. Condicional simple
+    const futPerfRows = buildCompoundRows("fut");
+
+    // Conditional (2)
     const condRows = buildRows(function (p) {
       const verbSegs = [
         { text: futStem, role: "stem", glue: true },
@@ -393,7 +448,9 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 8. Presente de subjuntivo
+    const condCompRows = buildCompoundRows("cond");
+
+    // Subjunctive (all 6 RAE tenses)
     const subjRows = buildRows(function (p) {
       const segs = buildSegments([
         refl ? { text: p.refl, role: "refl" } : null,
@@ -401,6 +458,27 @@
       ]);
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
+
+    const subjImpRows = buildRows(function (p) {
+      const segs = buildSegments([
+        refl ? { text: p.refl, role: "refl" } : null,
+        { text: subjImp[p.id], role: "verb" }
+      ]);
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    const subjPerfRows = buildCompoundRows("subjPres");
+    const subjPluscRows = buildCompoundRows("subjImp");
+
+    const subjFutRows = buildRows(function (p) {
+      const segs = buildSegments([
+        refl ? { text: p.refl, role: "refl" } : null,
+        { text: subjFut[p.id], role: "verb" }
+      ]);
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    const subjFutPerfRows = buildCompoundRows("subjFut");
 
     const tenses = [
       {
@@ -430,10 +508,32 @@
         code: "Pretérito perfecto",
         spanishName: "Pasado reciente (haber + participio)",
         englishName: "Present Perfect",
-        group: "present",
-        groupLabel: "Present",
+        group: "past",
+        groupLabel: "Past",
         formula: "he / has / ha / hemos / habéis / han + " + pp,
         rows: perfRows
+      },
+      {
+        id: "plusc",
+        code: "Pluscuamperfecto",
+        spanishName: "Pretérito pluscuamperfecto",
+        englishName: "Past Perfect",
+        group: "past",
+        groupLabel: "Past",
+        formula: "había / habías / había / habíamos / habíais / habían + " + pp,
+        rows: pluscRows
+      },
+      {
+        id: "pretant",
+        code: "Pretérito anterior",
+        spanishName: "Pasado literario inmediato",
+        englishName: "Preterite Perfect",
+        group: "past",
+        groupLabel: "Past",
+        isLiterary: true,
+        literaryLabel: "Literary",
+        formula: "hube / hubiste / hubo + " + pp + " (used in literature after 'apenas', 'en cuanto')",
+        rows: pretAntRows
       },
       {
         id: "pres",
@@ -449,16 +549,6 @@
         rows: presRows
       },
       {
-        id: "fut",
-        code: "Futuro simple",
-        spanishName: "Futuro de indicativo",
-        englishName: "Simple Future",
-        group: "future",
-        groupLabel: "Future",
-        formula: futStem + "- + -é · -ás · -á · -emos · -éis · -án",
-        rows: futRows
-      },
-      {
         id: "fp",
         code: "Futuro próximo",
         spanishName: "ir a + infinitivo (Spoken Future)",
@@ -469,24 +559,114 @@
         rows: fpRows
       },
       {
+        id: "fut",
+        code: "Futuro simple",
+        spanishName: "Futuro de indicativo",
+        englishName: "Simple Future",
+        group: "future",
+        groupLabel: "Future",
+        formula: futStem + "- + -é · -ás · -á · -emos · -éis · -án",
+        rows: futRows
+      },
+      {
+        id: "futperf",
+        code: "Futuro perfecto",
+        spanishName: "Futuro compuesto",
+        englishName: "Future Perfect",
+        group: "future",
+        groupLabel: "Future",
+        formula: "habré / habrás / habrá + " + pp + " (will have + verb)",
+        rows: futPerfRows
+      },
+      {
         id: "cond",
-        code: "Condicional",
-        spanishName: "Condicional simple",
+        code: "Condicional simple",
+        spanishName: "Condicional de cortesía e hipótesis",
         englishName: "Conditional",
         group: "conditional",
-        groupLabel: "Cond. & Subj.",
+        groupLabel: "Condicional",
         formula: futStem + "- + -ía · -ías · -ía · -íamos · -íais · -ían",
         rows: condRows
       },
       {
-        id: "subj",
-        code: "Subjuntivo",
-        spanishName: "Presente de subjuntivo (que…)",
-        englishName: "Present Subjunctive",
+        id: "condcomp",
+        code: "Condicional compuesto",
+        spanishName: "Condicional perfecto",
+        englishName: "Conditional Perfect",
         group: "conditional",
-        groupLabel: "Cond. & Subj.",
+        groupLabel: "Condicional",
+        formula: "habría / habrías / habría + " + pp + " (would have + verb)",
+        rows: condCompRows
+      },
+      {
+        id: "subj",
+        code: "Presente de subjuntivo",
+        spanishName: "Subjuntivo presente (que…)",
+        englishName: "Present Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
         formula: ending === "ar" ? "yo-stem + opposite -e endings (-e, -es, -e, -emos...)" : "yo-stem + opposite -a endings (-a, -as, -a, -amos...)",
         rows: subjRows
+      },
+      {
+        id: "subjimp",
+        code: "Imperfecto de subjuntivo",
+        spanishName: "Subjuntivo imperfecto (-ra / -se)",
+        englishName: "Imperfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
+        formula: "ellos preterite minus -ron + -ra/-se (used in 'si' clauses: Si tuviera...)",
+        rows: subjImpRows
+      },
+      {
+        id: "subjperf",
+        code: "Perfecto de subjuntivo",
+        spanishName: "Pretérito perfecto de subjuntivo",
+        englishName: "Present Perfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
+        formula: "que + haya / hayas / haya / hayamos + " + pp,
+        rows: subjPerfRows
+      },
+      {
+        id: "subjplusc",
+        code: "Pluscuamperfecto de subj.",
+        spanishName: "Subjuntivo pluscuamperfecto",
+        englishName: "Pluperfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
+        formula: "que + hubiera / hubiese + " + pp + " (Si hubiera sabido...)",
+        rows: subjPluscRows
+      },
+      {
+        id: "subjfut",
+        code: "Futuro de subjuntivo",
+        spanishName: "Subjuntivo futuro (Legal / Proverbs)",
+        englishName: "Future Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
+        isLiterary: true,
+        literaryLabel: "Legal / Literary",
+        formula: "ellos preterite minus -ron + -re, -res, -re, -remos, -reis, -ren",
+        rows: subjFutRows
+      },
+      {
+        id: "subjfutperf",
+        code: "Futuro perf. de subjuntivo",
+        spanishName: "Subjuntivo futuro compuesto",
+        englishName: "Future Perfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjuntivo",
+        isSubj: true,
+        isLiterary: true,
+        literaryLabel: "Legal / Literary",
+        formula: "que + hubiere / hubieres / hubiere + " + pp,
+        rows: subjFutPerfRows
       }
     ];
 

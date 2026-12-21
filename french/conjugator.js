@@ -28,12 +28,86 @@
   const AUX_TABLES = {
     avoir: {
       pres: { je: "ai", tu: "as", il: "a", nous: "avons", vous: "avez", ils: "ont" },
-      imp: { je: "avais", tu: "avais", il: "avait", nous: "avions", vous: "aviez", ils: "avaient" }
+      imp: { je: "avais", tu: "avais", il: "avait", nous: "avions", vous: "aviez", ils: "avaient" },
+      ps: { je: "eus", tu: "eus", il: "eut", nous: "eûmes", vous: "eûtes", ils: "eurent" },
+      fut: { je: "aurai", tu: "auras", il: "aura", nous: "aurons", vous: "aurez", ils: "auront" },
+      cond: { je: "aurais", tu: "aurais", il: "aurait", nous: "aurions", vous: "auriez", ils: "auraient" },
+      subj: { je: "aie", tu: "aies", il: "ait", nous: "ayons", vous: "ayez", ils: "aient" },
+      subjImp: { je: "eusse", tu: "eusses", il: "eût", nous: "eussions", vous: "eussiez", ils: "eussent" }
     },
     "être": {
       pres: { je: "suis", tu: "es", il: "est", nous: "sommes", vous: "êtes", ils: "sont" },
-      imp: { je: "étais", tu: "étais", il: "était", nous: "étions", vous: "étiez", ils: "étaient" }
+      imp: { je: "étais", tu: "étais", il: "était", nous: "étions", vous: "étiez", ils: "étaient" },
+      ps: { je: "fus", tu: "fus", il: "fut", nous: "fûmes", vous: "fûtes", ils: "furent" },
+      fut: { je: "serai", tu: "seras", il: "sera", nous: "serons", vous: "serez", ils: "seront" },
+      cond: { je: "serais", tu: "serais", il: "serait", nous: "serions", vous: "seriez", ils: "seraient" },
+      subj: { je: "sois", tu: "sois", il: "soit", nous: "soyons", vous: "soyez", ils: "soient" },
+      subjImp: { je: "fusse", tu: "fusses", il: "fût", nous: "fussions", vous: "fussiez", ils: "fussent" }
     }
+  };
+
+  // Exact Bescherelle Passé simple stems for 3rd-group irregular French verbs
+  const PASSE_SIMPLE_IRREG = {
+    "être": { type: "u", stem: "f" },
+    avoir: { type: "u", stem: "e" },
+    faire: { type: "i", stem: "f" },
+    pouvoir: { type: "u", stem: "p" },
+    vouloir: { type: "u", stem: "voul" },
+    devoir: { type: "u", stem: "d" },
+    savoir: { type: "u", stem: "s" },
+    falloir: { type: "u", stem: "fall" },
+    venir: { type: "in", stem: "v" },
+    revenir: { type: "in", stem: "rev" },
+    devenir: { type: "in", stem: "dev" },
+    souvenir: { type: "in", stem: "souv" },
+    tenir: { type: "in", stem: "t" },
+    obtenir: { type: "in", stem: "obt" },
+    maintenir: { type: "in", stem: "maint" },
+    "naître": { type: "i", stem: "naqu" },
+    mourir: { type: "u", stem: "mour" },
+    dire: { type: "i", stem: "d" },
+    voir: { type: "i", stem: "v" },
+    prendre: { type: "i", stem: "pr" },
+    comprendre: { type: "i", stem: "compr" },
+    apprendre: { type: "i", stem: "appr" },
+    mettre: { type: "i", stem: "m" },
+    permettre: { type: "i", stem: "perm" },
+    promettre: { type: "i", stem: "prom" },
+    lire: { type: "u", stem: "l" },
+    "écrire": { type: "i", stem: "écriv" },
+    "décrire": { type: "i", stem: "décriv" },
+    boire: { type: "u", stem: "b" },
+    "connaître": { type: "u", stem: "conn" },
+    "reconnaître": { type: "u", stem: "reconn" },
+    "paraître": { type: "u", stem: "par" },
+    "disparaître": { type: "u", stem: "dispar" },
+    courir: { type: "u", stem: "cour" },
+    recevoir: { type: "u", stem: "reç" },
+    apercevoir: { type: "u", stem: "aperç" },
+    "décevoir": { type: "u", stem: "déç" },
+    croire: { type: "u", stem: "cr" },
+    vivre: { type: "u", stem: "véc" },
+    suivre: { type: "i", stem: "suiv" },
+    conduire: { type: "i", stem: "conduis" },
+    traduire: { type: "i", stem: "traduis" },
+    produire: { type: "i", stem: "produis" },
+    construire: { type: "i", stem: "construis" },
+    "détruire": { type: "i", stem: "détruis" },
+    rire: { type: "i", stem: "r" },
+    sourire: { type: "i", stem: "sour" },
+    plaire: { type: "u", stem: "pl" },
+    taire: { type: "u", stem: "t" },
+    pleuvoir: { type: "u", stem: "pl" },
+    valoir: { type: "u", stem: "val" },
+    craindre: { type: "i", stem: "craign" },
+    rejoindre: { type: "i", stem: "rejoign" },
+    peindre: { type: "i", stem: "peign" },
+    "éteindre": { type: "i", stem: "éteign" },
+    atteindre: { type: "i", stem: "atteign" },
+    plaindre: { type: "i", stem: "plaign" },
+    "résoudre": { type: "u", stem: "résol" },
+    convaincre: { type: "i", stem: "convainqu" },
+    asseoir: { type: "i", stem: "ass" }
   };
 
   const ALLER_PRES = {
@@ -242,6 +316,84 @@
     };
   }
 
+  function computePasseSimple(verb, cleanInf, group) {
+    if (verb.ps) return verb.ps;
+    if (cleanInf === "rendre compte") {
+      return { je: "rendis compte", tu: "rendis compte", il: "rendit compte", nous: "rendîmes compte", vous: "rendîtes compte", ils: "rendirent compte" };
+    }
+
+    let forms;
+    const irreg = PASSE_SIMPLE_IRREG[cleanInf];
+    if (irreg) {
+      const s = irreg.stem;
+      if (irreg.type === "i") {
+        forms = { je: s + "is", tu: s + "is", il: s + "it", nous: s + "îmes", vous: s + "îtes", ils: s + "irent" };
+      } else if (irreg.type === "u") {
+        forms = { je: s + "us", tu: s + "us", il: s + "ut", nous: s + "ûmes", vous: s + "ûtes", ils: s + "urent" };
+      } else {
+        forms = { je: s + "ins", tu: s + "ins", il: s + "int", nous: s + "înmes", vous: s + "întes", ils: s + "inrent" };
+      }
+    } else if (group === 1 || cleanInf === "aller") {
+      const stem = cleanInf.slice(0, -2);
+      const aStem = applyOrtBeforeAO(stem, verb);
+      forms = {
+        je: aStem + "ai",
+        tu: aStem + "as",
+        il: aStem + "a",
+        nous: aStem + "âmes",
+        vous: aStem + "âtes",
+        ils: stem + "èrent"
+      };
+    } else {
+      // 2nd group (-ir), regular -re, and remaining 3rd-group -ir (partir, dormir, ouvrir...)
+      const stem = cleanInf.slice(0, -2);
+      forms = {
+        je: stem + "is",
+        tu: stem + "is",
+        il: stem + "it",
+        nous: stem + "îmes",
+        vous: stem + "îtes",
+        ils: stem + "irent"
+      };
+    }
+
+    if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir")) {
+      return { je: "—", tu: "—", il: forms.il, nous: "—", vous: "—", ils: cleanInf === "pleuvoir" ? forms.ils : "—" };
+    }
+    return forms;
+  }
+
+  // Subjonctif imparfait is 100% regular from Passé simple 'tu' form (minus -s) across ALL French verbs!
+  function computeSubjImparfait(verb, ps, cleanInf) {
+    if (verb.subjImp) return verb.subjImp;
+    if (cleanInf === "rendre compte") {
+      return { je: "rendisse compte", tu: "rendisses compte", il: "rendît compte", nous: "rendissions compte", vous: "rendissiez compte", ils: "rendissent compte" };
+    }
+    if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir")) {
+      const ilForm = cleanInf === "falloir" ? "fallût" : "plût";
+      return { je: "—", tu: "—", il: ilForm, nous: "—", vous: "—", ils: cleanInf === "pleuvoir" ? "plussent" : "—" };
+    }
+    const tuPs = ps.tu || "";
+    const base = tuPs.endsWith("s") ? tuPs.slice(0, -1) : tuPs;
+    // 3rd person singular adds circumflex to final vowel (a->â, i->î, u->û) + t
+    let ilBase = base;
+    if (base.endsWith("in")) {
+      ilBase = base.slice(0, -2) + "în";
+    } else {
+      const last = base.slice(-1);
+      const circ = { a: "â", i: "î", u: "û" }[last];
+      if (circ) ilBase = base.slice(0, -1) + circ;
+    }
+    return {
+      je: base + "se",
+      tu: base + "ses",
+      il: ilBase + "t",
+      nous: base + "sions",
+      vous: base + "siez",
+      ils: base + "sent"
+    };
+  }
+
   function computePp(verb, cleanInf, group) {
     if (verb.pp) return verb.pp;
     if (group === 1 && cleanInf.endsWith("er")) return cleanInf.slice(0, -2) + "é";
@@ -341,8 +493,10 @@
 
     const pres = computePresent(verb, cleanInf, group);
     const imp = computeImparfait(verb, pres, cleanInf);
+    const ps = computePasseSimple(verb, cleanInf, group);
     const futStem = computeFutureStem(verb, cleanInf, group);
     const subj = computeSubjunctive(verb, pres, cleanInf);
+    const subjImp = computeSubjImparfait(verb, ps, cleanInf);
     const pp = computePp(verb, cleanInf, group);
 
     const partPres =
@@ -357,27 +511,46 @@
       return PRONOUNS.map(function (p) { return rowBuilder(p); });
     }
 
-    // 1. Plus-que-parfait (Past Perfect)
-    const pqpRows = buildRows(function (p) {
-      const auxW = auxTable.imp[p.id];
-      const ppForm = formatParticipleAgreement(pp, p, usesEtre, verb.noAgree);
-      const segs = buildSegments([
-        refl ? getReflSegment(p, auxW, false) : null,
-        { text: auxW, role: "aux" },
-        { text: ppForm, role: "pp" }
-      ]);
-      const firstWord = segs[0].text;
-      return {
-        pronoun: p,
-        pronounDisplay: formatPronounLabel(p, firstWord, false),
-        text: joinSegments(segs),
-        segments: segs
-      };
-    });
+    // Helper for compound tenses (auxTenseKey: "pres" | "imp" | "ps" | "fut" | "cond" | "subj" | "subjImp")
+    function buildCompoundRows(auxKey, withQue) {
+      return buildRows(function (p) {
+        if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir") && p.id !== "il") {
+          return {
+            pronoun: p,
+            pronounDisplay: withQue ? (p.id === "ils" ? "qu'ils / elles" : "que " + p.label) : p.label,
+            text: "—",
+            segments: [{ text: "—", role: "verb" }]
+          };
+        }
+        const auxW = auxTable[auxKey][p.id];
+        const ppForm = formatParticipleAgreement(pp, p, usesEtre, verb.noAgree);
+        const segs = buildSegments([
+          refl ? getReflSegment(p, auxW, false) : null,
+          { text: auxW, role: "aux" },
+          { text: ppForm, role: "pp" }
+        ]);
+        const firstWord = segs[0].text;
+        const pronDisp = formatPronounLabel(p, firstWord, false);
+        const finalPron = withQue ? (p.id === "il" || p.id === "ils" ? "qu'" : "que ") + pronDisp : pronDisp;
+        return {
+          pronoun: p,
+          pronounDisplay: finalPron,
+          text: joinSegments(segs),
+          segments: segs
+        };
+      });
+    }
 
-    // 2. Imparfait (Imperfect)
-    const impRows = buildRows(function (p) {
-      const form = imp[p.id];
+    // Past tenses
+    const pcRows = buildCompoundRows("pres", false);
+    const pqpRows = buildCompoundRows("imp", false);
+    const paRows = buildCompoundRows("ps", false);
+
+    const psRows = buildRows(function (p) {
+      const form = ps[p.id];
+      if (form === "—") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const segs = buildSegments([
         refl ? getReflSegment(p, form, hAspire) : null,
         { text: form, role: "verb" }
@@ -391,27 +564,31 @@
       };
     });
 
-    // 3. Passé composé (Spoken Past)
-    const pcRows = buildRows(function (p) {
-      const auxW = auxTable.pres[p.id];
-      const ppForm = formatParticipleAgreement(pp, p, usesEtre, verb.noAgree);
+    // Imparfait
+    const impRows = buildRows(function (p) {
+      const form = imp[p.id];
+      if (form === "—") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const segs = buildSegments([
-        refl ? getReflSegment(p, auxW, false) : null,
-        { text: auxW, role: "aux" },
-        { text: ppForm, role: "pp" }
+        refl ? getReflSegment(p, form, hAspire) : null,
+        { text: form, role: "verb" }
       ]);
       const firstWord = segs[0].text;
       return {
         pronoun: p,
-        pronounDisplay: formatPronounLabel(p, firstWord, false),
+        pronounDisplay: formatPronounLabel(p, firstWord, refl ? false : hAspire),
         text: joinSegments(segs),
         segments: segs
       };
     });
 
-    // 4. Présent (Simple Present)
+    // Présent
     const presRows = buildRows(function (p) {
       const form = pres[p.id];
+      if (form === "—") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const verbSegs =
         group === 1 && !verb.pres && !verb.orth
           ? splitSimpleStemEnding(form, baseStem)
@@ -428,8 +605,11 @@
       };
     });
 
-    // 5. Futur simple (Simple Future)
+    // Future tenses
     const futRows = buildRows(function (p) {
+      if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir") && p.id !== "il") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const form = futStem + FUT_ENDINGS[p.id];
       const verbSegs = [
         { text: futStem, role: "stem", glue: true },
@@ -447,8 +627,10 @@
       };
     });
 
-    // 6. Futur proche (Near Future: aller + infinitif)
     const fpRows = buildRows(function (p) {
+      if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir") && p.id !== "il") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const allerW = ALLER_PRES[p.id];
       const segs = buildSegments([
         { text: allerW, role: "aux" },
@@ -463,8 +645,13 @@
       };
     });
 
-    // 7. Conditionnel présent
+    const faRows = buildCompoundRows("fut", false);
+
+    // Conditionnel présent & passé
     const condRows = buildRows(function (p) {
+      if (verb.impersonal && (cleanInf === "falloir" || cleanInf === "pleuvoir") && p.id !== "il") {
+        return { pronoun: p, pronounDisplay: p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const form = futStem + IMP_ENDINGS[p.id];
       const verbSegs = [
         { text: futStem, role: "stem", glue: true },
@@ -482,9 +669,14 @@
       };
     });
 
-    // 8. Subjonctif présent (que ...)
+    const condPassRows = buildCompoundRows("cond", false);
+
+    // Subjonctif (all 4 tenses)
     const subjRows = buildRows(function (p) {
       const form = subj[p.id];
+      if (form === "—") {
+        return { pronoun: p, pronounDisplay: (p.id === "il" || p.id === "ils" ? "qu'" : "que ") + p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
       const segs = buildSegments([
         refl ? getReflSegment(p, form, hAspire) : null,
         { text: form, role: "verb" }
@@ -500,16 +692,40 @@
       };
     });
 
+    const subjPassRows = buildCompoundRows("subj", true);
+
+    const subjImpRows = buildRows(function (p) {
+      const form = subjImp[p.id];
+      if (form === "—") {
+        return { pronoun: p, pronounDisplay: (p.id === "il" || p.id === "ils" ? "qu'" : "que ") + p.label, text: "—", segments: [{ text: "—", role: "verb" }] };
+      }
+      const segs = buildSegments([
+        refl ? getReflSegment(p, form, hAspire) : null,
+        { text: form, role: "verb" }
+      ]);
+      const firstWord = segs[0].text;
+      const pronDisp = formatPronounLabel(p, firstWord, refl ? false : hAspire);
+      const quePrefix = p.id === "il" || p.id === "ils" ? "qu'" : "que ";
+      return {
+        pronoun: p,
+        pronounDisplay: quePrefix + pronDisp,
+        text: joinSegments(segs),
+        segments: segs
+      };
+    });
+
+    const subjPqpRows = buildCompoundRows("subjImp", true);
+
     const tenses = [
       {
-        id: "pqp",
-        code: "Plus-que-parfait",
-        frenchName: "Passé antérieur au passé",
-        englishName: "Past Perfect",
+        id: "pc",
+        code: "Passé composé",
+        frenchName: "Passé parlé (Spoken Past)",
+        englishName: "Present Perfect",
         group: "past",
         groupLabel: "Past",
-        formula: (usesEtre ? "étais / était" : "avais / avait") + " + participe passé",
-        rows: pqpRows
+        formula: activeAux + " (présent) + " + pp + (usesEtre ? " (agrees with subject)" : ""),
+        rows: pcRows
       },
       {
         id: "imp",
@@ -522,14 +738,38 @@
         rows: impRows
       },
       {
-        id: "pc",
-        code: "Passé composé",
-        frenchName: "Passé parlé (Spoken Past)",
-        englishName: "Present Perfect",
-        group: "present",
-        groupLabel: "Present",
-        formula: activeAux + " (présent) + " + pp + (usesEtre ? " (agrees with subject)" : ""),
-        rows: pcRows
+        id: "pqp",
+        code: "Plus-que-parfait",
+        frenchName: "Passé antérieur au passé",
+        englishName: "Past Perfect",
+        group: "past",
+        groupLabel: "Past",
+        formula: (usesEtre ? "étais / était" : "avais / avait") + " + participe passé",
+        rows: pqpRows
+      },
+      {
+        id: "ps",
+        code: "Passé simple",
+        frenchName: "Passé littéraire (Narrative Past)",
+        englishName: "Simple Past (Literary)",
+        group: "past",
+        groupLabel: "Past",
+        isLiterary: true,
+        literaryLabel: "Literary",
+        formula: "used in novels, fairy tales, biographies & journalism",
+        rows: psRows
+      },
+      {
+        id: "pa",
+        code: "Passé antérieur",
+        frenchName: "Passé composé littéraire",
+        englishName: "Past Anterior (Literary)",
+        group: "past",
+        groupLabel: "Past",
+        isLiterary: true,
+        literaryLabel: "Literary",
+        formula: (usesEtre ? "fus / fut" : "eus / eut") + " + participe passé (literary partner of Passé simple)",
+        rows: paRows
       },
       {
         id: "pres",
@@ -548,16 +788,6 @@
         rows: presRows
       },
       {
-        id: "fut",
-        code: "Futur simple",
-        frenchName: "Futur de l'indicatif",
-        englishName: "Simple Future",
-        group: "future",
-        groupLabel: "Future",
-        formula: futStem + "- + -ai · -as · -a · -ons · -ez · -ont",
-        rows: futRows
-      },
-      {
         id: "fp",
         code: "Futur proche",
         frenchName: "Futur parlé (Near Future)",
@@ -568,24 +798,88 @@
         rows: fpRows
       },
       {
+        id: "fut",
+        code: "Futur simple",
+        frenchName: "Futur de l'indicatif",
+        englishName: "Simple Future",
+        group: "future",
+        groupLabel: "Future",
+        formula: futStem + "- + -ai · -as · -a · -ons · -ez · -ont",
+        rows: futRows
+      },
+      {
+        id: "fa",
+        code: "Futur antérieur",
+        frenchName: "Futur accompli",
+        englishName: "Future Perfect",
+        group: "future",
+        groupLabel: "Future",
+        formula: (usesEtre ? "serai / sera" : "aurai / aura") + " + participe passé (will have + verb)",
+        rows: faRows
+      },
+      {
         id: "cond",
-        code: "Conditionnel",
-        frenchName: "Conditionnel présent",
-        englishName: "Conditional / Polite",
+        code: "Conditionnel présent",
+        frenchName: "Politesse & hypothèse",
+        englishName: "Present Conditional",
         group: "conditional",
-        groupLabel: "Conditional & Subj.",
+        groupLabel: "Conditionnel",
         formula: futStem + "- + imparfait endings (-ais, -ait, -ions...)",
         rows: condRows
       },
       {
-        id: "subj",
-        code: "Subjonctif",
-        frenchName: "Subjonctif présent",
-        englishName: "Present Subjunctive",
+        id: "condpass",
+        code: "Conditionnel passé",
+        frenchName: "Regret & hypothèse passée",
+        englishName: "Past Conditional",
         group: "conditional",
-        groupLabel: "Conditional & Subj.",
+        groupLabel: "Conditionnel",
+        formula: (usesEtre ? "serais / serait" : "aurais / aurait") + " + participe passé (would have + verb)",
+        rows: condPassRows
+      },
+      {
+        id: "subj",
+        code: "Subjonctif présent",
+        frenchName: "Mode du souhait & doute",
+        englishName: "Present Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjonctif",
         formula: "que + subjunctive (after il faut que, vouloir que, bien que...)",
         rows: subjRows
+      },
+      {
+        id: "subjpass",
+        code: "Subjonctif passé",
+        frenchName: "Antériorité au subjonctif",
+        englishName: "Past Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjonctif",
+        formula: "que + " + (usesEtre ? "sois / soit" : "aie / ait") + " + participe passé",
+        rows: subjPassRows
+      },
+      {
+        id: "subjimp",
+        code: "Subjonctif imparfait",
+        frenchName: "Subjonctif littéraire",
+        englishName: "Imperfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjonctif",
+        isLiterary: true,
+        literaryLabel: "Literary",
+        formula: "Passé simple (tu minus -s) + -se · -ses · -^t · -sions · -siez · -sent",
+        rows: subjImpRows
+      },
+      {
+        id: "subjpqp",
+        code: "Subjonctif plus-que-parfait",
+        frenchName: "Passé littéraire du subjonctif",
+        englishName: "Pluperfect Subjunctive",
+        group: "subjunctive",
+        groupLabel: "Subjonctif",
+        isLiterary: true,
+        literaryLabel: "Literary",
+        formula: "que + " + (usesEtre ? "fusse / fût" : "eusse / eût") + " + participe passé",
+        rows: subjPqpRows
       }
     ];
 

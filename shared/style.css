@@ -39,6 +39,10 @@
   --cond-bg: #F5F0FF;
   --cond-border: #DDD0FE;
 
+  --subj-color: #BE185D;
+  --subj-bg: #FDF2F8;
+  --subj-border: #FBCFE8;
+
   /* Highlight role colors */
   --hl-aux-bg: #E0E7FF;
   --hl-aux-fg: #312E81;
@@ -102,6 +106,10 @@
   --cond-color: #C084FC;
   --cond-bg: rgba(168, 85, 247, 0.14);
   --cond-border: rgba(168, 85, 247, 0.30);
+
+  --subj-color: #F472B6;
+  --subj-bg: rgba(236, 72, 153, 0.14);
+  --subj-border: rgba(236, 72, 153, 0.30);
 
   --hl-aux-bg: rgba(99, 102, 241, 0.24);
   --hl-aux-fg: #C7D2FE;
@@ -1751,6 +1759,7 @@ button {
 .tl-present .tl-dot { background: var(--present-color); }
 .tl-future .tl-dot { background: var(--future-color); }
 .tl-conditional .tl-dot { background: var(--cond-color); }
+.tl-subjunctive .tl-dot { background: var(--subj-color); }
 
 .view-toggles {
   display: flex;
@@ -1888,6 +1897,7 @@ button {
 .phase-present .phase-marker { background: var(--present-color); box-shadow: 0 0 0 4px var(--present-bg); }
 .phase-future .phase-marker { background: var(--future-color); }
 .phase-conditional .phase-marker { background: var(--cond-color); }
+.phase-subjunctive .phase-marker { background: var(--subj-color); }
 
 .phase-title {
   margin: 0;
@@ -1936,6 +1946,7 @@ button {
 .tense-card.group-present .tense-card-head { background: var(--present-bg); border-bottom-color: var(--present-border); }
 .tense-card.group-future .tense-card-head { background: var(--future-bg); border-bottom-color: var(--future-border); }
 .tense-card.group-conditional .tense-card-head { background: var(--cond-bg); border-bottom-color: var(--cond-border); }
+.tense-card.group-subjunctive .tense-card-head { background: var(--subj-bg); border-bottom-color: var(--subj-border); }
 
 .tense-head-top {
   display: flex;
@@ -1966,6 +1977,19 @@ button {
 .group-present .tense-code { color: var(--present-color); border-color: var(--present-border); }
 .group-future .tense-code { color: var(--future-color); border-color: var(--future-border); }
 .group-conditional .tense-code { color: var(--cond-color); border-color: var(--cond-border); }
+.group-subjunctive .tense-code { color: var(--subj-color); border-color: var(--subj-border); }
+
+.literary-pill {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px dashed var(--border-strong);
+}
 
 .now-pill {
   font-size: 0.68rem;

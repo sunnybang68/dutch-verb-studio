@@ -449,10 +449,11 @@
 
   function renderCardsView(tenses) {
     const phases = [
-      { id: "past", title: "Past · Passé" },
-      { id: "present", title: "Present · Présent & Spoken Past" },
+      { id: "past", title: "Past · Passé (Spoken & Literary)" },
+      { id: "present", title: "Present · Présent" },
       { id: "future", title: "Future · Futur" },
-      { id: "conditional", title: "Conditional & Subjunctive · Conditionnel & Subjonctif" }
+      { id: "conditional", title: "Conditionnel · Conditional & Politeness" },
+      { id: "subjunctive", title: "Subjonctif · Wishes, Doubt & Emotion" }
     ];
     const speakerSvg = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3.5L11 16V4L6.5 8H3Z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5"/></svg>';
     let html = "";
@@ -469,6 +470,7 @@
           '<article class="tense-card group-' + tense.group + (tense.isNow ? " is-now" : "") + '">' +
           '<div class="tense-card-head"><div class="tense-head-top"><div class="tense-code-wrap"><span class="tense-code">' +
           escapeHtml(tense.code) + "</span>" + (tense.isNow ? '<span class="now-pill">Now</span>' : "") +
+          (tense.isLiterary ? '<span class="literary-pill">' + escapeHtml(tense.literaryLabel || "Literary") + "</span>" : "") +
           '</div><span class="tense-english">' + escapeHtml(tense.englishName) + '</span></div>' +
           '<div class="tense-dutch-name">' + escapeHtml(tense.frenchName) + '</div>' +
           '<div class="tense-formula">' + escapeHtml(tense.formula) + '</div></div><div class="conj-rows">';
@@ -735,7 +737,8 @@
   function getDrillTenseIds() {
     const t = els.drillTenseSelect.value;
     if (t === "core") return ["pres", "pc", "imp", "fut"];
-    if (t === "all8") return ["pqp", "imp", "pc", "pres", "fut", "fp", "cond", "subj"];
+    if (t === "spoken") return ["pc", "imp", "pqp", "pres", "fp", "fut", "fa", "cond", "condpass", "subj", "subjpass"];
+    if (t === "all15") return ["pc", "imp", "pqp", "ps", "pa", "pres", "fp", "fut", "fa", "cond", "condpass", "subj", "subjpass", "subjimp", "subjpqp"];
     return [t];
   }
 

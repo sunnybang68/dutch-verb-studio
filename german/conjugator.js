@@ -29,12 +29,14 @@
     haben: {
       praes: { ich: "habe", du: "hast", er: "hat", wir: "haben", ihr: "habt", sie: "haben" },
       praet: { ich: "hatte", du: "hattest", er: "hatte", wir: "hatten", ihr: "hattet", sie: "hatten" },
+      konj1: { ich: "habe", du: "habest", er: "habe", wir: "haben", ihr: "habet", sie: "haben" },
       konj2: { ich: "hätte", du: "hättest", er: "hätte", wir: "hätten", ihr: "hättet", sie: "hätten" },
       inf: "haben"
     },
     sein: {
       praes: { ich: "bin", du: "bist", er: "ist", wir: "sind", ihr: "seid", sie: "sind" },
       praet: { ich: "war", du: "warst", er: "war", wir: "waren", ihr: "wart", sie: "waren" },
+      konj1: { ich: "sei", du: "seist", er: "sei", wir: "seien", ihr: "seiet", sie: "seien" },
       konj2: { ich: "wäre", du: "wärst", er: "wäre", wir: "wären", ihr: "wärt", sie: "wären" },
       inf: "sein"
     }
@@ -42,6 +44,7 @@
 
   const WERDEN = {
     praes: { ich: "werde", du: "wirst", er: "wird", wir: "werden", ihr: "werdet", sie: "werden" },
+    konj1: { ich: "werde", du: "werdest", er: "werde", wir: "werden", ihr: "werdet", sie: "werden" },
     konj2: { ich: "würde", du: "würdest", er: "würde", wir: "würden", ihr: "würdet", sie: "würden" }
   };
 
@@ -258,6 +261,31 @@
     };
   }
 
+  // Compute Konjunktiv I Präsens (Indirect Speech — always infinitive stem, only "sein" is irregular)
+  function computeKonj1Praesens(baseInf, stem) {
+    if (baseInf === "sein") {
+      return { ich: "sei", du: "seist", er: "sei", wir: "seien", ihr: "seiet", sie: "seien" };
+    }
+    if (baseInf === "tun") {
+      return { ich: "tue", du: "tuest", er: "tue", wir: "tuen", ihr: "tuet", sie: "tuen" };
+    }
+    if (/eln$/i.test(baseInf)) {
+      const s = stem.slice(0, -2) + "l";
+      return { ich: s + "e", du: s + "est", er: s + "e", wir: baseInf, ihr: s + "et", sie: baseInf };
+    }
+    if (/ern$/i.test(baseInf)) {
+      return { ich: stem + "e", du: stem + "est", er: stem + "e", wir: baseInf, ihr: stem + "et", sie: baseInf };
+    }
+    return {
+      ich: stem + "e",
+      du: stem + "est",
+      er: stem + "e",
+      wir: baseInf,
+      ihr: stem + "et",
+      sie: baseInf
+    };
+  }
+
   // Compute synthetic Konjunktiv II table from a 1sg stem (e.g. "wäre", "hätte", "könnte", "käme", "ginge")
   function expandKonj2From1sg(k1) {
     if (!k1) return null;
@@ -360,6 +388,7 @@
     const praes = computePraesens(verb, baseInf, stem);
     const praet = computePraeteritum(verb, stem);
     const pp = verb.pp || computeWeakPp(verb, baseInf, stem);
+    const konj1 = computeKonj1Praesens(baseInf, stem);
     const konj2Table = verb.konj2Forms || expandKonj2From1sg(verb.konj2);
 
     // Partizip I
@@ -455,7 +484,51 @@
       return { pronoun: p, text: joinSegments(segs), segments: segs };
     });
 
-    // 7. Konjunktiv II (Conditional / Polite / Wishes)
+    // 7. Konjunktiv I Präsens (Reported Present)
+    const konj1PraesRows = buildRows(function (p) {
+      const form = konj1[p.id];
+      const verbSegs = baseInf === "sein" ? [{ text: form, role: "verb" }] : splitFiniteStemEnding(form, stem);
+      const segs = buildSegments(
+        verbSegs.concat([
+          refl ? { text: getReflPronoun(p, reflCase), role: "refl" } : null,
+          sep ? { text: sep, role: "sep" } : null
+        ])
+      );
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    // 8. Konjunktiv I Perfekt (Reported Past)
+    const konj1PerfRows = buildRows(function (p) {
+      const segs = buildSegments([
+        { text: auxTable.konj1[p.id], role: "aux" },
+        refl ? { text: getReflPronoun(p, reflCase), role: "refl" } : null,
+        { text: pp, role: "pp" }
+      ]);
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    // 9. Konjunktiv I Futur I (Reported Future)
+    const konj1Fut1Rows = buildRows(function (p) {
+      const segs = buildSegments([
+        { text: WERDEN.konj1[p.id], role: "aux" },
+        refl ? { text: getReflPronoun(p, reflCase), role: "refl" } : null,
+        { text: cleanInf, role: "inf" }
+      ]);
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    // 10. Konjunktiv I Futur II (Reported Future Perfect)
+    const konj1Fut2Rows = buildRows(function (p) {
+      const segs = buildSegments([
+        { text: WERDEN.konj1[p.id], role: "aux" },
+        refl ? { text: getReflPronoun(p, reflCase), role: "refl" } : null,
+        { text: pp, role: "pp" },
+        { text: auxTable.inf, role: "aux" }
+      ]);
+      return { pronoun: p, text: joinSegments(segs), segments: segs };
+    });
+
+    // 11. Konjunktiv II (Conditional / Polite / Wishes)
     const useSyntheticKonj2 = Boolean(verb.preferSyntheticKonj2 && konj2Table);
     const konj2Rows = buildRows(function (p) {
       if (useSyntheticKonj2) {
@@ -557,6 +630,54 @@
         groupLabel: "Future",
         formula: "werden + Partizip II + " + activeAux,
         rows: fut2Rows
+      },
+      {
+        id: "konj1praes",
+        code: "Konjunktiv I Präsens",
+        germanName: "Indirekte Rede · Gegenwart",
+        englishName: "Reported Present",
+        group: "subjunctive",
+        groupLabel: "Konjunktiv I",
+        isLiterary: true,
+        literaryLabel: "News / Reported",
+        formula: baseInf === "sein" ? "irregular: sei · seist · sei · seien · seiet · seien" : "infinitive stem + -e · -est · -e · -en · -et · -en",
+        rows: konj1PraesRows
+      },
+      {
+        id: "konj1perf",
+        code: "Konjunktiv I Perfekt",
+        germanName: "Indirekte Rede · Vergangenheit",
+        englishName: "Reported Past",
+        group: "subjunctive",
+        groupLabel: "Konjunktiv I",
+        isLiterary: true,
+        literaryLabel: "News / Reported",
+        formula: (activeAux === "sein" ? "sei / seien" : "habe / haben") + " + Partizip II",
+        rows: konj1PerfRows
+      },
+      {
+        id: "konj1fut1",
+        code: "Konjunktiv I Futur I",
+        germanName: "Indirekte Rede · Zukunft",
+        englishName: "Reported Future",
+        group: "subjunctive",
+        groupLabel: "Konjunktiv I",
+        isLiterary: true,
+        literaryLabel: "News / Reported",
+        formula: "werde / werdest / werde + Infinitiv",
+        rows: konj1Fut1Rows
+      },
+      {
+        id: "konj1fut2",
+        code: "Konjunktiv I Futur II",
+        germanName: "Indirekte Rede · Vollendete Zukunft",
+        englishName: "Reported Future Perfect",
+        group: "subjunctive",
+        groupLabel: "Konjunktiv I",
+        isLiterary: true,
+        literaryLabel: "Formal / Rare",
+        formula: "werde + Partizip II + " + activeAux,
+        rows: konj1Fut2Rows
       },
       {
         id: "konj2",

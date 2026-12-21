@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../shared/style.css?v=7" />
+  <link rel="stylesheet" href="../shared/style.css?v=8" />
   <link rel="stylesheet" href="theme.css?v=1" />
   <script src="../shared/theme.js?v=1"></script>
   <script src="../shared/lang-switcher.js?v=2" defer></script>
@@ -160,7 +160,7 @@
           <div class="controls-bar">
             <div class="timeline-filter" role="tablist" aria-label="Filter tenses along timeline">
               <button type="button" class="tl-pill is-active" data-group="all" role="tab" aria-selected="true">
-                All Tenses <span class="tl-count">8</span>
+                All Tenses <span class="tl-count">17</span>
               </button>
               <button type="button" class="tl-pill tl-past" data-group="past" role="tab" aria-selected="false">
                 <span class="tl-dot"></span>Past
@@ -172,7 +172,10 @@
                 <span class="tl-dot"></span>Future
               </button>
               <button type="button" class="tl-pill tl-conditional" data-group="conditional" role="tab" aria-selected="false">
-                <span class="tl-dot"></span>Cond. &amp; Subj.
+                <span class="tl-dot"></span>Condicional
+              </button>
+              <button type="button" class="tl-pill tl-subjunctive" data-group="subjunctive" role="tab" aria-selected="false">
+                <span class="tl-dot"></span>Subjuntivo
               </button>
             </div>
 
@@ -498,11 +501,14 @@
               <label for="drillTenseSelect">Tenses</label>
               <select id="drillTenseSelect">
                 <option value="core">Core 4 (Presente, Indefinido, Imperfecto, Subjuntivo)</option>
-                <option value="all8">All 8 Tenses &amp; Moods</option>
+                <option value="everyday">All 14 Everyday Tenses &amp; Moods</option>
+                <option value="all17">All 17 RAE Tenses (incl. Literary / Legal)</option>
                 <option value="pres">Presente only</option>
                 <option value="pret">Pretérito indefinido only</option>
                 <option value="imp">Imperfecto only</option>
-                <option value="subj">Subjuntivo only</option>
+                <option value="plusc">Pluscuamperfecto only</option>
+                <option value="subj">Presente de subjuntivo only</option>
+                <option value="subjimp">Imperfecto de subjuntivo (-ra/-se) only</option>
               </select>
             </div>
           </div>
@@ -548,9 +554,9 @@
   </div>
 
   <script src="verbs-data.js?v=1"></script>
-  <script src="conjugator.js?v=1"></script>
+  <script src="conjugator.js?v=2"></script>
   <script src="learner-extras.js?v=1"></script>
   <script src="vocab-data.js?v=1"></script>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
